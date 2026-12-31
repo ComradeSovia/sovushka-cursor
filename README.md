@@ -25,6 +25,13 @@
 <p align="center"><sub>Mac app not notarized &nbsp;·&nbsp; Windows app unsigned &nbsp;·&nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.9.0/SHA256SUMS.txt">SHA-256</a></sub></p>
 
 <p align="center">
+  <a href="https://github.com/ComradeSovia/sovushka-cursor/releases"><picture>
+    <source media="(max-width: 640px)" srcset="media/download-small.gif">
+    <img src="media/download.gif" width="864" alt="Open Releases and choose the ZIP for your Mac, Windows PC or browser. No sign-in needed.">
+  </picture></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/ComradeSovia/sovushka-cursor#top"><picture>
     <source media="(max-width: 640px)" srcset="media/star-small.gif">
     <img src="media/star.gif" width="864" alt="A star for Sovushka? Sign in and click Star near the project name. On mobile, tap the star icon. It turns gold.">

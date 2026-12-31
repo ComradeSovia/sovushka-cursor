@@ -1,20 +1,28 @@
 <p align="center">
   <img src="media/sovushka.gif" width="864" alt="Sovushka Cursor 0.9.0. A little owl chases her red ball across the snow, kicks it and winks."><br>
   <em>I hope this little owl will always keep you company, too.</em><br>
-  <sub>Comrade Sovia &nbsp;·&nbsp; v0.9.0 demo</sub>
+  <sub>Comrade Sovia &nbsp;·&nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/releases">Releases · v0.9.0</a></sub>
 </p>
 
-<p align="center">
-  <strong><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.8.5-preview.2/Sovushka-Windows-x64.zip" title="Windows 11 x64 · Preview 2">Download · Windows 11 x64</a></strong> &nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/releases">Releases</a><br>
-  Right-click the ZIP, choose <strong>Extract All</strong>, then open <code>Sovushka.exe</code>.
-</p>
+<table align="center">
+  <thead><tr><th>Download</th><th>Get started</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.9.0/Sovushka-macOS.zip"><strong>Mac</strong></a><br><sub>Apple silicon</sub></td>
+      <td>Unzip and move <code>Sovushka.app</code> to <strong>Applications</strong>.</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.9.0/Sovushka-Windows-x64.zip"><strong>Windows&nbsp;11</strong></a><br><sub>x64&nbsp;·&nbsp;Preview&nbsp;3</sub></td>
+      <td>Right-click the ZIP, choose <strong>Extract All</strong>, then open <code>Sovushka.exe</code>.</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.9.0/Sovushka-browser.zip"><strong>Extension</strong></a><br><sub>Chrome&nbsp;/&nbsp;Edge</sub></td>
+      <td>Unzip, then open <strong>Extensions</strong> → <strong>Developer mode</strong> → <strong>Load unpacked</strong>. Select the folder with <code>manifest.json</code>.</td>
+    </tr>
+  </tbody>
+</table>
 
-<p align="center">
-  <a href="https://github.com/ComradeSovia/sovushka-cursor/releases"><picture>
-    <source media="(max-width: 640px)" srcset="media/download-small.gif">
-    <img src="media/download.gif" width="864" alt="Open Releases in the sidebar. Under Assets, download Sovushka-Windows-x64.zip. No sign-in needed.">
-  </picture></a>
-</p>
+<p align="center"><sub>Mac app not notarized &nbsp;·&nbsp; Windows app unsigned &nbsp;·&nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.9.0/SHA256SUMS.txt">SHA-256</a></sub></p>
 
 <p align="center">
   <a href="https://github.com/ComradeSovia/sovushka-cursor#top"><picture>

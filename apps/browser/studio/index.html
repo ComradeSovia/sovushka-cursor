@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovushka · Flight studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+  <symbol id="i-owl" viewBox="0 0 56 56">
+    <path d="M9 22 5 7l14 7Q28 10 37 14L51 7l-4 15q5 14-7 22L28 51 16 44Q4 36 9 22Z" fill="#9e4831"/>
+    <path d="M28 22c-4-10-23-6-17 9 2 6 8 9 17 15 9-6 15-9 17-15 6-15-13-19-17-9Z" fill="#fff6dc"/>
+    <circle cx="19" cy="26" r="5" fill="#56352d"/><circle cx="37" cy="26" r="5" fill="#56352d"/>
+    <circle cx="17.5" cy="24.5" r="1.7" fill="white"/><circle cx="35.5" cy="24.5" r="1.7" fill="white"/>
+    <path d="m23 32 5-4 5 4-5 5Z" fill="#eea32f"/><path d="m13 38 15 7 15-7-3 7-12 6-13-6Z" fill="#da4b34"/>
+  </symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M4 3l16 9-7 1-3 7z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+  <symbol id="i-reduce" viewBox="0 0 24 24"><path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 4a8.6 8.6 0 1 0 10 10Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="3.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l11-7z" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 6v12m13 0V6l-9 6z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 6v12M6 18V6l9 6z"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M12 17C6 17 2 15 2 12s4-5 10-5 10 2 10 5q0 2-4 4m-9-2 3 3-3 3"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 6M4 5v5h5"/></symbol>
+  <symbol id="i-point" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+</svg>
+<main>
+<header>
+  <div class="brand"><svg class="owl-logo"><use href="#i-owl"/></svg><h1>Sovushka</h1><span id="sectionName">Flight studio</span></div>
+  <div class="pageTools">
+    <button id="enterField"><svg><use href="#i-point"/></svg>Chase</button>
+    <button id="enterStudio">Motion studio<svg><use href="#i-next"/></svg></button>
+  <button id="live"><svg><use href="#i-pointer"/></svg><span>Try my pointer</span></button>
+  </div>
+</header>
+<section id="field" aria-label="Pursuit playground">
+  <div id="ground" tabindex="0" role="application" aria-label="Move the pointer or click the field to set a destination">
+    <svg id="map" aria-hidden="true" viewBox="0 0 1100 580" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <g id="fir">
+          <path fill="#496d80" opacity=".14" d="M-21 -4 5 -10 59 4 41 16 -18 9Z"/>
+          <path fill="#81604a" d="M-4 -23 5 -23 5 2 0 5 -4 3Z"/>
+          <path fill="#748a86" d="M-37 -24 0 -81 36 -24 7 -10Z"/>
+          <path fill="#9eb8ad" d="M-37 -24 0 -81 7 -10Z"/>
+          <path fill="#bed2c6" d="M-37 -24 0 -81 -9 -20Z"/>
+          <path fill="#eff7f0" d="M-37 -25 0 -83 33 -26 18 -30 6 -19 -12 -27 -22 -21Z"/>
+          <path fill="#c6d9db" d="M0 -83 33 -26 18 -30 6 -19Z"/>
+          <path fill="#527e77" d="M-28 -44 0 -97 26 -45 4 -34Z"/>
+          <path fill="#94b5a3" d="M-28 -44 0 -97 4 -34Z"/>
+          <path fill="#fffdf3" d="M-31 -45 0 -103 26 -48 14 -50 5 -40 -10 -48 -18 -43Z"/>
+          <path fill="#d9e8e8" d="M0 -103 26 -48 14 -50 5 -40Z"/>
+          <path fill="#799e96" d="M-20 -66 0 -113 18 -65 0 -59Z"/>
+          <path fill="#fbfff9" d="M-21 -67 0 -122 20 -65 9 -67 0 -62 -7 -69 -14 -65Z"/>
+          <path fill="#cddfe6" d="M0 -122 20 -65 9 -67 0 -62Z"/>
+        </g>
+        <g id="post">
+          <path fill="#697c88" opacity=".16" d="M-18 2 8 -6 92 8 68 18Z"/>
+          <path fill="#d6a17b" d="M-5 -54 6 -54 6 0 0 3 -5 1Z"/>
+          <path fill="#986343" d="M0 -49 6 -52 6 0 0 3Z"/>
+          <path fill="#9b3b34" d="M-25 -45 -25 -69 Q-25 -94 -1 -91 L27 -80 27 -47 1 -37Z"/>
+          <path fill="#de6041" d="M-25 -45 -25 -72 Q-24 -93 -11 -92 L12 -83 Q2 -80 1 -67 L1 -37Z"/>
+          <path fill="#ffefdb" d="M-29 -73 Q-22 -100 -7 -96 L15 -87 Q3 -85 -1 -66Z"/>
+          <path fill="#d8e6e5" d="M-4 -66 Q2 -88 14 -87 Q27 -87 30 -70 L26 -68 Q16 -89 2 -65Z"/>
+          <path fill="#6c3840" d="M6 -61 24 -67 24 -62 6 -55Z"/>
+          <path fill="#ffce6d" d="m-12 -68 3 6 6 3 -4 3 1 7 -6 -5 -5 1 2 -6 -4 -6 6 3Z"/>
+          <path d="M-15 -74v-31h-13v8h13" fill="#e24f40" stroke="#925442" stroke-width="2"/>
+        </g>
+        <g id="stone"><path fill="#9ab6be" d="M-7 0 -1 -6 8 -4 11 2 -1 5Z"/><path fill="#fbfbef" d="M-7 0 -3 -9 5 -8 8 -4 1 2Z"/></g>
+        <g id="twinkle"><path fill="#fffdf2" d="M0 -11Q2 -1 8 0 1 2 0 11 -2 1 -8 0 -1 -2 0 -11Z"/></g>
+      </defs>
+      <g opacity=".95">
+        <use href="#fir" transform="translate(57 163) scale(.73)"/>
+        <use href="#fir" transform="translate(112 140) scale(.49)"/>
+        <use href="#fir" transform="translate(123 189) scale(.89)"/>
+        <use href="#stone" transform="translate(87 189) scale(.98)"/>
+        <use href="#stone" transform="translate(151 199) scale(.54)"/>
+        <use href="#post" transform="translate(946 148) scale(-.84 .84)"/>
+        <use href="#fir" transform="translate(1026 133) scale(.62)"/>
+        <use href="#fir" transform="translate(1066 175) scale(.96)"/>
+        <use href="#stone" transform="translate(1010 165) scale(.78)"/>
+        <use href="#stone" transform="translate(993 167) scale(.48)"/>
+        <use href="#fir" transform="translate(44 520) scale(1.09)"/>
+        <use href="#fir" transform="translate(103 533) scale(.60)"/>
+        <use href="#stone" transform="translate(139 531) scale(.83)"/>
+        <use href="#post" transform="translate(164 503) scale(.82)"/>
+        <use href="#fir" transform="translate(1004 515) scale(.68)"/>
+        <use href="#fir" transform="translate(1068 536) scale(1.30)"/>
+        <use href="#stone" transform="translate(965 517) scale(.69)"/>
+        <use href="#stone" transform="translate(932 511) scale(.44)"/>
+        <use href="#twinkle" transform="translate(279 137) scale(.73)"/>
+        <use href="#twinkle" transform="translate(292 125) scale(.40)"/>
+        <use href="#twinkle" transform="translate(751 498) scale(.51)"/>
+        <use href="#twinkle" transform="translate(777 119) scale(.65)"/>
+      </g>
+    </svg>
+    <svg id="route" aria-hidden="true"><line id="guideLine"/><ellipse id="selection"/></svg>
+    <div id="field-label"><i></i><span id="stateLabel">Ready</span></div>
+    <button id="fullField" title="Expand field" aria-label="Toggle full field" aria-pressed="false"><svg><use href="#i-expand"/></svg></button>
+    <button id="fieldTheme" title="Day or night" aria-label="Day or night"><svg><use href="#i-moon"/></svg></button>
+    <div id="fieldNote">Click near to slide, far to warp</div>
+  </div>
+  <div class="fieldBar">
+    <div class="fieldModes" role="group" aria-label="Control">
+      <button id="followBtn" aria-pressed="false"><svg><use href="#i-pointer"/></svg>Follow</button>
+      <button id="orderBtn" aria-pressed="false"><svg><use href="#i-point"/></svg>Click to move</button>
+      <button id="demoBtn" aria-pressed="true"><svg><use href="#i-reset"/></svg>Replay</button>
+    </div>
+    <div class="fieldSettings">
+      <button id="freeze" class="icon" aria-label="Pause" title="Pause"><svg><use href="#i-pause"/></svg></button>
+      <select id="fieldRate" aria-label="Run speed">
+        <option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value=".75">0.75×</option><option value="1">1×</option>
+      </select>
+      <label id="fieldSizeLabel" for="fieldSize">Size</label>
+      <input type="range" min="32" max="320" id="fieldSize" value="168">
+      <output for="fieldSize" id="fieldRead">168 px</output>
+      <label class="fieldBall">Ball <input type="number" id="fieldBall" min="8" max="64" value="18" aria-label="Ball diameter in pixels"></label>
+      <label class="showGuide"><input id="fieldGuide" type="checkbox" checked>Route</label>
+    </div>
+  </div>
+</section>
+<div class="studio">
+  <div class="paper">
+    <div id="stage">
+      <div id="clouds" aria-hidden="true">
+        <svg viewBox="0 0 680 530" preserveAspectRatio="xMidYMid slice">
+          <g fill="#fff"><path d="M-21 137q13-20 36-16c11-47 76-42 85-9q38-4 48 25Z"/><path d="M555 367q8-24 34-22c10-35 65-42 78 2q20-6 43 20Z"/></g>
+          <g class="spark" fill="currentColor"><path d="M528 100q0 15-12 17 12 0 12 17 0-17 12-17-12-2-12-17M545 91q0 8-7 9 7 1 7 10 0-9 7-10-7-1-7-9M158 325q1 14 11 15-10 1-11 15-1-14-11-15 10-1 11-15"/></g>
+          <path d="M-75 396C164 546 153 222 38 324c-70 65 124 185 302 151S668 267 693 174" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 7"/>
+        </svg>
+      </div>
+      <div id="owl"></div>
+      <div class="stage-head">
+        <span id="mode">Loading</span>
+        <div class="stage-options"><button id="wing" title="Switch acting wing" aria-label="Switch acting wing">Left wing</button>
+        <button id="theme" class="icon" title="Day or night" aria-label="Day or night"><svg><use href="#i-moon"/></svg></button></div>
+      </div>
+      <section id="liquidLab" aria-label="Try the liquid pointer">
+        <h2>Liquid marble</h2>
+        <p>Move slowly between the samples.</p>
+        <div class="drops">
+          <button type="button" id="dropSky"><svg><use href="#i-moon"/></svg>Change sky</button>
+          <span class="grabSample"><svg><use href="#i-rotate"/></svg>Hold</span>
+          <span class="precisionSample"><svg><use href="#i-point"/></svg>Precision</span>
+          <span class="sideSample"><b>↔</b>Horizontal</span>
+          <span class="verticalSample"><b>↕</b>Vertical</span>
+          <span class="diagonalSample"><b>⤡</b>Diagonal</span>
+        </div>
+        <div id="dropNote" contenteditable="true" role="textbox" aria-multiline="true"
+          aria-label="Try typing" spellcheck="false" data-empty="Type here, then move your pointer and type again."></div>
+      </section>
+      <div class="stage-foot">
+        <strong id="caption">At rest</strong>
+        <span id="hint"><svg><use href="#i-rotate"/></svg>Drag to rotate</span>
+      </div>
+    </div>
+    <div class="transport">
+      <button id="prev" class="icon" title="Previous frame" aria-label="Previous frame"><svg><use href="#i-prev"/></svg></button>
+      <button id="play" class="icon" title="Pause" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      <button id="next" class="icon" title="Next frame" aria-label="Next frame"><svg><use href="#i-next"/></svg></button>
+      <input id="seek" type="range" min="0" max="48" step="1" value="0" aria-label="Frame">
+      <output id="frame" for="seek"></output>
+      <select id="speed" aria-label="Playback speed"><option value=".2">0.2×</option><option selected value=".4">0.4×</option><option value=".65">0.65×</option><option value="1">1×</option></select>
+    </div>
+  </div>
+  <aside>
+    <section id="liveGuide">
+      <h2>Meet Sovushka</h2>
+      <img src="assets/perch.png" alt="The little owl courier" width="228" height="228">
+      <p>Drag to tow her along. Scroll slowly to roll. Click nearby for a sliding kick.</p>
+      <label id="arrowMode"><input id="replaceArrow" type="checkbox" checked>Use ball instead of arrow</label>
+    </section>
+    <div class="row"><h2>Motion</h2><button class="plain" id="reset"><svg><use href="#i-reset"/></svg>Reset</button></div>
+    <div id="actions" role="group" aria-label="Motion"></div>
+    <div class="line"></div>
+    <label class="row" for="size">Character <span class="number"><input type="number" id="exact" min="32" max="320" aria-label="Exact size"> px</span></label>
+    <input id="size" type="range" min="32" max="320" value="288">
+    <label class="row" for="ballSize">Ball diameter <span class="number"><input type="number" id="ballExact" min="8" max="64" aria-label="Exact ball diameter"> px</span></label>
+    <input id="ballSize" type="range" min="8" max="64" value="18">
+    <label class="row" for="angle">Heading <output id="deg" for="angle"></output></label>
+    <input id="angle" type="range" min="-180" max="180" value="-45">
+    <div class="switches">
+      <label><input id="orbit" type="checkbox">Turntable</label>
+      <label><input id="dot" type="checkbox" checked>Red ball</label>
+      <label><input id="effects" type="checkbox" checked>Effects</label>
+    </div>
+  </aside>
+</div>
+<footer><span id="help">Drag to rotate. In Kick, Tap or Hold, drag the red ball to guide the action.</span><span class="mark">OWL POST &nbsp; ✦ &nbsp; 05</span></footer>
+</main>
+<script src="model.js"></script>
+<script src="kinematics.js"></script>
+<script src="pursuit.js"></script>
+<script src="animation.js"></script>
+<script src="runtime.js"></script>
+<script src="preferences.js"></script>
+<script src="sparks.js"></script>
+<script src="renderer.js"></script>
+<script src="sovushka.js"></script>
+<script src="field.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>

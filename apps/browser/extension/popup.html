@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sovushka</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body class="popup">
+  <header><img src="icons/48.png" width="42" height="42" alt=""><strong>Sovushka</strong></header>
+  <button type="button" class="primary" id="open">Open settings</button>
+  <div id="siteRule" hidden>
+    <button id="site" type="button" aria-pressed="false">Pause on this site</button>
+    <span id="host" dir="auto"></span>
+  </div>
+  <footer>
+    <button id="paused" type="button">Pause</button>
+    <a target="_blank" rel="noopener" href="index.html">Playground ↗</a>
+  </footer>
+  <script src="preferences.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

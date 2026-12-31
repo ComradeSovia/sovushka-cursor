@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sovushka · Settings</title>
+  <link rel="icon" href="icons/48.png">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body class="settings">
+  <main>
+    <section class="scene" id="scene">
+      <strong>Sovushka</strong>
+      <svg class="plane" viewBox="0 0 270 106" aria-hidden="true">
+        <path d="M7 95C149 78 146 16 117 47S131 93 208 33" fill="none" stroke="#688db0" opacity=".8" stroke-dasharray="4 7" stroke-width="2" stroke-linecap="round"/>
+        <path fill="#fffdf8" d="M164 23L253 3L205 32Z"/><path fill="#b94332" d="M205 32L210 49L253 3Z"/>
+        <path fill="#f97354" d="M211 37L253 3L230 50Z"/>
+      </svg>
+      <svg class="land" preserveAspectRatio="none" viewBox="0 0 360 218" aria-hidden="true">
+        <defs>
+          <path id="pine" d="M0 0L-8 26H-5L-12 44H-8L-16 63H16L8 44H12L5 26H8Z"/>
+        </defs>
+        <path fill="#c6dce9" d="M0 38L58 65L133 12L189 52L279 20L341 48L360 34V218H0Z"/>
+        <path fill="#aacadd" d="M0 41L37 74L57 69L128 32L212 84L264 50L280 55L332 38L360 70V208H0Z"/>
+        <g fill="#88b2cc"><use href="#pine" x="11" y="46"/><use href="#pine" x="44" y="38"/><use href="#pine" x="89" y="63"/><use href="#pine" x="258" y="68"/><use href="#pine" x="286" y="45"/><use href="#pine" x="335" y="24"/></g>
+        <path d="M0 89Q60 57 161 93T360 68V218H0Z" fill="#edf6fe"/>
+      </svg>
+      <div class="snow"></div>
+      <div class="preview" id="preview" role="img" aria-label="Character and ball preview">
+        <img id="courier" src="assets/perch.png" alt="">
+        <img id="orb" src="assets/ball.png" alt="">
+      </div>
+      <div id="snowfield" tabindex="0" role="group" aria-label="Rehearsal. Move, click, drag or roll. Use arrow keys and Space to play.">
+        <div id="stage"><div id="performer"></div></div>
+      </div>
+      <output id="actual"></output>
+      <div class="playback" role="group" aria-label="Rehearsal controls">
+        <button id="play" type="button" aria-pressed="false">Play</button>
+        <button id="nextAct" type="button">Next act</button>
+        <button id="speed" type="button" aria-label="Playback speed" aria-pressed="true">0.5×</button>
+      </div>
+    </section>
+    <section class="controls">
+      <div id="appearance">
+      <header><h1>Settings</h1><button id="reset" type="button">Restore defaults</button></header>
+      <div id="dimensions"></div>
+      <div class="settings-row">
+        <span id="movement">Movement</span>
+        <div class="segment" role="group" aria-labelledby="movement">
+          <button type="button" id="follow">Follow</button>
+          <button type="button" id="orders">Click to move</button>
+        </div>
+      </div>
+      <div id="toggles"></div>
+      <button class="switch-page" id="behavior" type="button" aria-controls="behaviorPage">Behavior <span aria-hidden="true">›</span></button>
+      </div>
+      <div id="behaviorPage" hidden>
+        <header><h1>Behavior</h1><button id="back" type="button">← Settings</button></header>
+        <h2>Personality</h2>
+        <div id="personality"></div>
+        <h2>Quiet time</h2>
+        <div id="automatic"></div>
+        <div class="site-heading"><h2>Paused sites</h2><button id="clear" type="button">Clear list</button></div>
+        <p id="none">Choose “Pause on this site” in the extension menu.</p>
+        <ul id="siteList"></ul>
+      </div>
+      <footer>
+        <small id="saved" role="status">Saved on this device</small>
+        <a href="index.html" target="_blank" rel="noopener">Playground ↗</a>
+      </footer>
+    </section>
+  </main>
+  <script src="model.js"></script>
+  <script src="runtime.js"></script>
+  <script src="preferences.js"></script>
+  <script src="sparks.js"></script>
+  <script src="renderer.js"></script>
+  <script src="rehearsal.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

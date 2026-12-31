@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "Sovushka Cursor",
+  "description": "A little 3D owl keeps you company while you browse. She chases your pointer, plays with her ball and naps on her satchel.",
+  "version": "0.9.0",
+  "author": "Comrade Sovia",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "js": [
+        "model.js",
+        "runtime.js",
+        "preferences.js",
+        "sparks.js",
+        "renderer.js",
+        "sovushka.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/*.png",
+        "engine.wasm"
+      ],
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ]
+    }
+  ],
+  "permissions": [
+    "storage"
+  ],
+  "options_page": "options.html",
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}

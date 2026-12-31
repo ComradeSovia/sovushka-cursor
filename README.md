@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/ComradeSovia/sovushka-cursor#top"><picture>
     <source media="(max-width: 640px)" srcset="media/star-small.gif">
-    <img src="media/star.gif" width="864" alt="A star for Sovushka? Sign in and click Star at the top right. It turns gold and says Starred.">
+    <img src="media/star.gif" width="864" alt="A star for Sovushka? Sign in and click Star near the project name. On mobile, tap the star icon. It turns gold.">
   </picture></a>
 </p>
 

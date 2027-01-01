@@ -15,7 +15,7 @@ class DesktopServices final : public QObject {
     QPushButton *button;
     QNetworkAccessManager *network = nullptr;
     QTimer hourly;
-    bool checking = false, manual = false;
+    bool checking = false, manual = false, showingUpdate = false;
     QString available;
     void refresh();
     void periodic();

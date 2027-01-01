@@ -84,13 +84,15 @@ int check() {
 } // namespace
 
 int main(int argc, char **argv) {
-    bool preview = false, test = false, login = false;
+    bool preview = false, test = false, login = false, restart = false;
     for (int i = 1; i < argc; ++i) {
         QByteArray a(argv[i]);
         if (a == "--preview")
             preview = true;
         else if (a == "--login")
             login = true;
+        else if (a == "--restart")
+            restart = true;
         else if (a == "--desktop")
             preview = login = false;
         else if (a == "--self-test")
@@ -133,7 +135,8 @@ int main(int argc, char **argv) {
     QLockFile lock(runtime + "/sovushka-desktop.lock");
     auto bus = QDBusConnection::sessionBus();
     lock.setStaleLockTime(0);
-    if (!lock.tryLock(0)) {
+    // A verified update starts the replacement before quitting the old copy.
+    if (!lock.tryLock(restart ? 10000 : 0)) {
         if (login)
             return 0;
         auto show = QDBusMessage::createMethodCall(service, "/Cursor", service, "Show");

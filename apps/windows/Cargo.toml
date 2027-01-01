@@ -13,6 +13,7 @@ cursor-lab = []
 sovushka.workspace = true
 
 [target.'cfg(windows)'.dependencies]
+sovushka-update.workspace = true
 windows-sys = { version = "0.61", features = [
   "Win32_Foundation",
   "Win32_Networking_WinHttp",

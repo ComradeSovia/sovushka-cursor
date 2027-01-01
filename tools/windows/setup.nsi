@@ -1,4 +1,4 @@
-; Standard per-user installation. No network, updater or elevated helper.
+; Standard per-user installation. No network or elevated helper.
 Unicode true
 RequestExecutionLevel user
 ManifestDPIAware true
@@ -11,15 +11,15 @@ Name "Sovushka Cursor"
 OutFile "Sovushka-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\Sovushka Cursor"
 BrandingText "Sovushka Cursor"
-VIProductVersion "0.10.0.0"
+VIProductVersion "0.11.0.0"
 VIAddVersionKey "ProductName" "Sovushka Cursor"
 VIAddVersionKey "CompanyName" "Comrade Sovia"
 VIAddVersionKey "FileDescription" "Sovushka Cursor Setup"
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Comrade Sovia"
-VIAddVersionKey "FileVersion" "0.10.0.0"
+VIAddVersionKey "FileVersion" "0.11.0.0"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SovushkaCursor"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TEXT "Install Sovushka Cursor for your Windows account.$\r$\n$\r$\nThe owl follows your mouse and stays in the notification area. Right-click its icon for Settings, Pause and Quit.$\r$\n$\r$\nYou can enable Start at sign-in and update reminders from that menu. Updates are never installed automatically."
+!define MUI_WELCOMEPAGE_TEXT "Install Sovushka Cursor for your Windows account.$\r$\n$\r$\nThe owl follows your mouse and stays in the notification area. Right-click its icon for Settings, Pause and Quit.$\r$\n$\r$\nYou can enable Start at sign-in and update reminders from that menu. Each update needs your approval."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Sovushka.exe"
@@ -31,9 +31,17 @@ VIAddVersionKey "FileVersion" "0.10.0.0"
 !insertmacro MUI_LANGUAGE "English"
 
 !macro CheckRunning
+    ; A verified update launches Setup before asking the running copy to quit.
+    ; Give that copy a moment to release the executable. Never kill a process.
+    StrCpy $1 40
+    waitForExit:
     FindWindow $0 "Sovushka.Settings.1"
     StrCmp $0 0 continue
-    MessageBox MB_OK|MB_ICONEXCLAMATION "Quit Sovushka from the notification area, then run Setup again." /SD IDOK
+    Sleep 100
+    IntOp $1 $1 - 1
+    IntCmp $1 0 stillOpen stillOpen waitForExit
+    stillOpen:
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Quit Sovushka from the notification area, then choose Retry." /SD IDCANCEL IDRETRY waitForExit
     SetErrorLevel 1
     Abort
     continue:
@@ -66,11 +74,12 @@ Section
     File "payload\licenses\rust-library.html"
     File "payload\licenses\rust.txt"
     File "payload\licenses\windows-rs.txt"
+    File "payload\licenses\updates.txt"
     SetOutPath "$INSTDIR"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
     CreateShortcut "$SMPROGRAMS\Sovushka Cursor.lnk" "$INSTDIR\Sovushka.exe"
     WriteRegStr HKCU "${KEY}" "DisplayName" "Sovushka Cursor"
-    WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.10.0"
+    WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.11.0"
     WriteRegStr HKCU "${KEY}" "Publisher" "Comrade Sovia"
     WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Sovushka.exe"
     WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
@@ -118,6 +127,7 @@ Section "Uninstall"
     Delete "$INSTDIR\licenses\rust-library.html"
     Delete "$INSTDIR\licenses\rust.txt"
     Delete "$INSTDIR\licenses\windows-rs.txt"
+    Delete "$INSTDIR\licenses\updates.txt"
     RMDir "$INSTDIR\licenses"
     Delete "$INSTDIR\Uninstall.exe"
     RMDir "$INSTDIR"

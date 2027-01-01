@@ -1,16 +1,17 @@
 [workspace]
 resolver = "2"
-members = ["packages/core", "apps/macos", "apps/windows", "apps/linux", "apps/browser"]
+members = ["packages/core", "packages/update", "apps/macos", "apps/windows", "apps/linux", "apps/browser"]
 default-members = ["packages/core", "apps/macos"]
 
 [workspace.package]
-version = "0.10.0"
+version = "0.11.0"
 authors = ["Comrade Sovia"]
 edition = "2021"
 license = "MIT"
 publish = false
 
 [workspace.dependencies]
+sovushka-update = { path = "packages/update" }
 sovushka = { path = "packages/core" }
 
 [profile.release]

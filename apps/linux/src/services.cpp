@@ -1,5 +1,6 @@
 #include <QPushButton>
 #include "services.h"
+#include "update.h"
 #include <QApplication>
 #include <QDateTime>
 #include <QDesktopServices>
@@ -177,6 +178,8 @@ void DesktopServices::mark(QString version) {
 }
 
 void DesktopServices::fetch(bool interactive) {
+    if (showingUpdate)
+        return;
     manual |= interactive;
     if (checking)
         return;
@@ -215,14 +218,21 @@ void DesktopServices::fetch(bool interactive) {
 }
 
 void DesktopServices::prompt(int result, const QString &version) {
+    if (showingUpdate)
+        return;
+    if (result > 0) {
+        showingUpdate = true;
+        Updates::offer(panel, version, releasePage);
+        showingUpdate = false;
+        return;
+    }
     if (result == 0) {
         QMessageBox::information(panel, "Sovushka Cursor", "Sovushka Cursor is up to date.");
         return;
     }
-    QString text = result > 0 ? QString("Sovushka %1 is available.").arg(version)
-                              : "Could not check for updates. Check your connection.";
+    QString text = "Could not check for updates. Check your connection.";
     QMessageBox box(QMessageBox::Information, "Sovushka Cursor", text, QMessageBox::NoButton, panel);
-    auto *later = box.addButton(result > 0 ? "Later" : "Close", QMessageBox::RejectRole);
+    auto *later = box.addButton("Close", QMessageBox::RejectRole);
     auto *download = box.addButton("Open download page", QMessageBox::AcceptRole);
     box.setDefaultButton(later);
     box.exec();

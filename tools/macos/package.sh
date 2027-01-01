@@ -19,6 +19,7 @@ for asset in 32 48 64 96 128 192 256 320 acting ball echo effects perch; do
 done
 cp art/runtime/assets/plumage.jpg art/runtime/assets/small.jpg art/runtime/assets/owl.bin art/runtime/assets/owl.metal "$app/Resources/"
 cp LICENSE "$app/Resources/"
+cp packages/update/licenses/updates.txt "$app/Resources/UPDATE-LICENSES.txt"
 cp art/LICENSE.md "$app/Resources/MODEL-LICENSE.md"
 cp art/runtime/icons/Sovushka.icns "$app/Resources/"
 cat > "$app/Info.plist" <<'PLIST'
@@ -34,8 +35,8 @@ cat > "$app/Info.plist" <<'PLIST'
 <key>CFBundleLocalizations</key><array><string>en</string></array>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>Sovushka.icns</string>
-<key>CFBundleVersion</key><string>28</string>
-<key>CFBundleShortVersionString</key><string>0.10.0</string>
+<key>CFBundleVersion</key><string>29</string>
+<key>CFBundleShortVersionString</key><string>0.11.0</string>
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
@@ -53,7 +54,7 @@ pkgbuild --analyze --root "$stage/payload" "$stage/components.plist"
 plutil -replace 0.BundleIsRelocatable -bool NO "$stage/components.plist"
 plutil -replace 0.BundleOverwriteAction -string upgrade "$stage/components.plist"
 pkgbuild --root "$stage/payload" --component-plist "$stage/components.plist" \
-    --identifier local.sovia.sovushka.installer --version 0.10.0.28 \
+    --identifier local.sovia.sovushka.installer --version 0.11.0.29 \
     --install-location /Applications --ownership recommended "$stage/raw.pkg"
 python3 -B tools/macos/distribution.py "$stage"
 pkgutil --expand-full "$stage/Sovushka-macOS.pkg" "$stage/checked"

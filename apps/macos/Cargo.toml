@@ -11,4 +11,5 @@ name = "sovushka"
 path = "src/main.rs"
 
 [dependencies]
+sovushka-update.workspace = true
 sovushka.workspace = true

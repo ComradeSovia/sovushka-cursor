@@ -1,30 +1,14 @@
-//! Shared desktop behavior. Network clients request only the response headers
-//! of the fixed release page. Never open a link from an unverified response.
-pub const VERSION: &str = concat!(
-    env!("CARGO_PKG_VERSION_MAJOR"),
-    ".",
-    env!("CARGO_PKG_VERSION_MINOR"),
-    ".",
-    env!("CARGO_PKG_VERSION_PATCH")
-);
+//! Only explicit user approval can start an installer download. Passive checks
+//! request the headers of the fixed public release page.
+use sovushka_update::parse;
+pub use sovushka_update::VERSION;
+
+#[cfg(not(windows))]
+#[path = "update_bridge.rs"]
+mod update_bridge;
+
 pub const LATEST: &str = "https://github.com/ComradeSovia/sovushka-cursor/releases/latest";
 const TAG: &str = "https://github.com/ComradeSovia/sovushka-cursor/releases/tag/";
-
-fn parse(version: &str) -> Option<[u32; 3]> {
-    let mut components = version.split('.');
-    let mut out = [0; 3];
-    for n in &mut out {
-        let field = components.next()?;
-        if field.is_empty()
-            || (field.len() > 1 && field.starts_with('0'))
-            || !field.bytes().all(|c| c.is_ascii_digit())
-        {
-            return None;
-        }
-        *n = field.parse().ok()?;
-    }
-    components.next().is_none().then_some(out)
-}
 
 /// A successful check returns the tag and whether it is newer. Only stable,
 /// numeric tags under this project's release path are accepted.

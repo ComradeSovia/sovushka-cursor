@@ -1,8 +1,8 @@
 101 ICON "owl.ico"
 1 24 "desktop.manifest"
 1 VERSIONINFO
-FILEVERSION 0,10,0,0
-PRODUCTVERSION 0,10,0,0
+FILEVERSION 0,11,0,0
+PRODUCTVERSION 0,11,0,0
 FILEFLAGS 0
 FILEOS 0x40004
 FILETYPE 1
@@ -14,9 +14,9 @@ BEGIN
             VALUE "CompanyName", "Comrade Sovia"
             VALUE "LegalCopyright", "Copyright (c) 2026 Comrade Sovia"
             VALUE "FileDescription", "Sovushka Cursor for Windows"
-            VALUE "FileVersion", "0.10.0"
+            VALUE "FileVersion", "0.11.0"
             VALUE "ProductName", "Sovushka Cursor"
-            VALUE "ProductVersion", "0.10.0"
+            VALUE "ProductVersion", "0.11.0"
             VALUE "OriginalFilename", "Sovushka.exe"
         END
     END

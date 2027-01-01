@@ -1,5 +1,4 @@
-//! All optional desktop integration is per user. Update checks never download
-//! a binary. Only a deliberate click opens the fixed project release page.
+//! Per-user services. A version check cannot trigger a download on its own.
 use super::*;
 use crate::services;
 use std::{
@@ -282,25 +281,7 @@ unsafe fn result(h: HWND, found: Release, manual: bool) {
         return;
     }
     if manual {
-        let text = wide(&format!(
-            "Sovushka {version} is available.\n\nOpen the download page in your browser?"
-        ));
-        if MessageBoxW(
-            h,
-            text.as_ptr(),
-            w!("Sovushka Cursor"),
-            MB_YESNO | MB_DEFBUTTON2 | MB_ICONINFORMATION,
-        ) == IDYES
-        {
-            ShellExecuteW(
-                h,
-                w!("open"),
-                wide(services::LATEST).as_ptr(),
-                null(),
-                null(),
-                SW_SHOWNORMAL,
-            );
-        }
+        update::offer(h, &version);
         return;
     }
     if AVAILABLE.with_borrow(|a| a.as_ref() == Some(&version)) {
@@ -330,6 +311,9 @@ unsafe fn result(h: HWND, found: Release, manual: bool) {
 }
 
 unsafe fn begin(h: HWND, manual: bool) {
+    if update::active() {
+        return;
+    }
     if CHECKING.with_borrow_mut(|check| {
         if let Some(task) = check {
             task.manual |= manual;

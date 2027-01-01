@@ -10,5 +10,6 @@ publish.workspace = true
 crate-type = ["staticlib", "rlib"]
 
 [dependencies]
+sovushka-update.workspace = true
 # The renderer library owns no Win32 handles. Only its separate binary uses Win32.
 desktop = { package = "sovushka-windows", path = "../windows" }

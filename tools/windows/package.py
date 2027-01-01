@@ -122,6 +122,7 @@ def contents(binary, lab):
         members["CURSOR-LAB.md"] = guide
     for license_name in ("llvm.txt", "rust-library.html", "rust.txt", "windows-rs.txt"):
         members[f"licenses/{license_name}"] = (WIN / "licenses" / license_name).read_bytes()
+    members["licenses/updates.txt"] = (ROOT / "packages/update/licenses/updates.txt").read_bytes()
     for data in members.values():
         for marker in ("/Users/", str(ROOT), str(Path.home()), "ghp_", "github_pat_", "-----BEGIN PRIVATE KEY-----"):
             if marker in ("/", "."):

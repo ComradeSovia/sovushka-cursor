@@ -1,6 +1,6 @@
 # Sovushka Cursor for Windows
 
-Windows 10 and 11 x64 · 0.10.0
+Windows 10 and 11 x64 · 0.11.0
 
 Extract `Sovushka-Windows-x64.zip`, open the extracted folder and start `Sovushka.exe`. Portable use requires no installation, administrator access or account. This build is unsigned. To build a per-user installer instead, install NSIS 3 and run `make windows-installer`. Login startup is opt-in. The system pointer theme, mouse speed and global timer settings are unchanged.
 

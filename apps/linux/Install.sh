@@ -9,7 +9,7 @@ launcher="$data/applications/work.sovia.Sovushka.desktop"
 login="$config/autostart/work.sovia.Sovushka.desktop"
 icon="$data/icons/hicolor/128x128/apps/work.sovia.Sovushka.png"
 files=(Sovushka Install.sh README.md SHA256.txt LICENSE MODEL-LICENSE.md Sovushka.png
-       licenses/rust.txt licenses/rust-library.html licenses/wlr-layer-shell.txt licenses/xdg-shell.txt)
+       licenses/rust.txt licenses/updates.txt licenses/rust-library.html licenses/wlr-layer-shell.txt licenses/xdg-shell.txt)
 
 fail() { printf '%s\n' "$1" >&2; exit 1; }
 [[ "$data" == /* && "$config" == /* && "$data" != *$'\n'* && "$data" != *$'\r'* ]] ||
@@ -43,12 +43,35 @@ if [[ "${1:-}" == --remove ]]; then
     echo 'Removed Sovushka Cursor. Your preferences were kept.'
     exit 0
 fi
-[[ $# == 0 ]] || fail 'Usage: bash Install.sh [--remove]'
+[[ $# == 0 || ( $# == 1 && "$1" == --update ) ]] || fail 'Usage: bash Install.sh [--remove | --update]'
 [[ ! -e /usr/bin/sovushka ]] || fail 'Sovushka is already installed by the system package manager.'
 [[ "$PWD" != "$dir" ]] || fail 'Run Install.sh from the extracted download folder.'
 [[ ! -e "$icon" || -f "$dir/.sovushka-local" ]] || fail 'The app icon belongs to another installation.'
 sha256sum -c SHA256.txt
 ./Sovushka --self-test
+if [[ "${1:-}" == --update ]]; then
+    [[ -f "$dir/.sovushka-local" && ! -L "$dir/.sovushka-local" &&
+       -x "$dir/Sovushka" && ! -L "$dir/Sovushka" && -d "$dir/licenses" ]] ||
+        fail 'No matching per-user installation was found.'
+    # Stage beside the running executable for an atomic final rename. Leave
+    # the existing launcher, login preference and unrelated files untouched.
+    staging=$(mktemp -d "$dir/.update.XXXXXXXX")
+    trap 'rm -rf -- "$staging"' EXIT
+    install -d "$staging/licenses"
+    for file in "${files[@]}"; do
+        [[ ! -L "$dir/$file" && ! -d "$dir/$file" ]] || fail 'Unexpected file in the installation.'
+        mode=644
+        if [[ "$file" == Sovushka || "$file" == Install.sh ]]; then mode=755; fi
+        install -m "$mode" "$file" "$staging/$file"
+        cmp "$staging/$file" "$file"
+    done
+    for file in "${files[@]}"; do
+        if [[ "$file" != Sovushka ]]; then mv -fT -- "$staging/$file" "$dir/$file"; fi
+    done
+    mv -fT -- "$staging/Sovushka" "$dir/Sovushka"
+    echo 'Updated Sovushka Cursor.'
+    exit 0
+fi
 install -d "$data/applications" "$(dirname "$icon")" "$dir/licenses"
 printf '%s\n' 'Sovushka Cursor' > "$dir/.sovushka-local"
 for file in "${files[@]}"; do

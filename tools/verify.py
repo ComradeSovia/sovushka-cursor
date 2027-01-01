@@ -20,7 +20,7 @@ ASSETS = ART / "assets"
 DIST = Path(os.environ.get("SOVUSHKA_DIST") or "dist")
 RIG = Path("art/rigged")
 SIZES = (32, 48, 64, 96, 128, 192, 256, 320)
-VERSION = "0.10.0"
+VERSION = "0.11.0"
 AUTHORING = (RIG / "rig.json").is_file()
 META = json.loads(((RIG / "rig.json") if AUTHORING else (ART / "model.json")).read_text())
 NAMES = [a[0] for a in META["tracks"]]
@@ -429,20 +429,29 @@ def package():
                 md = a.read(PREFIX + "README.md").decode()
                 assert "art/LICENSE.md" in md and "art/Sovushka.glb" in md
                 assert "CC BY 4.0" in md and "Comrade Sovia" in md
-                assert {"art/LICENSE.md", "art/Sovushka.glb", "media/release.png"} <= set(expected)
+                assert {"art/LICENSE.md", "art/Sovushka.glb", "media/release.png",
+                        "docs/guide.md", "docs/build.md", "AGENTS.md"} <= set(expected)
                 check_png(Path("media/release.png"), 1728, 384)
                 base = "https://github.com/ComradeSovia/sovushka-cursor/releases"
-                for asset in ("Sovushka-macOS.zip", "Sovushka-Windows-x64.zip",
-                              "Sovushka-browser.zip", "SHA256SUMS.txt"):
-                    assert f"{base}/download/v{VERSION}/{asset}" in md
-                assert "v0.8.5-preview" not in md and base in md
+                from release.manifest import ASSETS as installers, VERSION as update_version
+                assert update_version == VERSION
+                prefix = f"{base}/download/v{VERSION}/"
+                for asset in (*installers.values(), "Sovushka-browser.zip", "SHA256SUMS.txt"):
+                    assert md.count(f'href="{prefix}{asset}"') == 1, asset
+                assert f'href="{base}"' in md and f"Releases · v{VERSION}" in md
+                assert md.count("<table") == 1 and 'href="docs/guide.md"' in md
+                guide = a.read(PREFIX + "docs/guide.md").decode()
+                for asset in ("Sovushka-macOS.zip", "Sovushka-Windows-x64.zip"):
+                    assert f"]({prefix}{asset})" in guide
+                for text in (md, guide, a.read(PREFIX + "docs/build.md").decode()):
+                    assert all(url.startswith(prefix) for url in re.findall(
+                        re.escape(base + "/download/") + r'[^"\s)]+', text))
                 for card, width, height in [
                     ("sovushka", 864, 400), ("download", 864, 244), ("star", 864, 196),
                     ("download-small", 432, 398), ("star-small", 432, 228),
                 ]:
                     attribute = "srcset" if card.endswith("-small") else "src"
-                    if card == "sovushka":
-                        assert f'{attribute}="media/{card}.gif"' in md
+                    assert f'{attribute}="media/{card}.gif"' in md
                     gif = a.read(PREFIX + f"media/{card}.gif")
                     assert gif.startswith(b"GIF89a") and b"NETSCAPE2.0" in gif and gif.endswith(b";")
                     assert struct.unpack_from("<HH", gif, 6) == (width, height)
@@ -476,7 +485,7 @@ def package():
     contents = app / "Contents"
     plist = plistlib.loads((contents / "Info.plist").read_bytes())
     assert plist["LSUIElement"] and plist["CFBundleShortVersionString"] == VERSION
-    assert plist["CFBundleVersion"] == "28"
+    assert plist["CFBundleVersion"] == "29"
     assert plist["LSMinimumSystemVersion"] == "12.0"
     for arch in ("arm64", "x86_64"):
         subprocess.run(["lipo", str(contents / "MacOS/sovushka"), "-verify_arch", arch], check=True)

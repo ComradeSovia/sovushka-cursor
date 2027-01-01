@@ -1,5 +1,6 @@
 // Isolated UI round trip. No desktop overlay or writes to user preferences.
 #include "settings.h"
+#include "update.h"
 #include <QApplication>
 #include <QFile>
 #include <QDir>
@@ -36,11 +37,25 @@ int main(int argc, char **argv) {
     assert(other.exists() && other.remove());
     QString version;
     const QByteArray release = "https://github.com/ComradeSovia/sovushka-cursor/releases/tag/v";
-    assert(DesktopServices::release(release + "0.9.0", version) == 0 && version == "0.9.0");
+    assert(DesktopServices::release(release + "0.11.0", version) == 0 && version == "0.11.0");
     assert(DesktopServices::release(release + "0.10.0", version) == 0 && version == "0.10.0");
-    assert(DesktopServices::release(release + "0.11.0", version) == 1 && version == "0.11.0");
+    assert(DesktopServices::release(release + "0.12.0", version) == 1 && version == "0.12.0");
     assert(DesktopServices::release(release + "1.2.3", version) == 1 && version == "1.2.3");
     assert(DesktopServices::release(release + "1.2.3?token", version) < 0);
+    assert(Updates::target(true, false, "steamos") == SoviaPortable);
+    assert(Updates::target(true, false, "ubuntu") == SoviaPortable);
+    assert(Updates::target(false, true, "debian") == SoviaDeb);
+    assert(Updates::target(false, true, "linuxmint") == SoviaDeb);
+    assert(Updates::target(false, true, "ubuntu") == SoviaDeb);
+    assert(Updates::target(false, true, "fedora") == SoviaRpm);
+    assert(Updates::target(false, true, "opensuse-tumbleweed") == SoviaRpm);
+    assert(Updates::target(false, true, "arch") == SoviaArch);
+    assert(!Updates::target(false, true, "unknown"));
+    assert(!Updates::target(false, false, "arch"));
+    assert(!Updates::target(true, true, "debian"));
+    assert(!sovia_update_start("0.11.0", SoviaDeb));
+    assert(!sovia_update_start("2.0.0", 0));
+    puts("PASS: verified updater targets and version guards.");
     puts("PASS: login entry round trip, safe paths, update version validation.");
     for (const auto *name : {"X11", "KDE", "ubuntu:GNOME"}) {
         qputenv("XDG_CURRENT_DESKTOP", name);

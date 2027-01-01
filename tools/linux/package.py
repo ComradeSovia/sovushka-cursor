@@ -57,6 +57,7 @@ def payload(exe, xdg):
     }
     for name in ("rust.txt", "rust-library.html"):
         items["licenses/" + name] = (ROOT / "apps/windows/licenses" / name).read_bytes()
+    items["licenses/updates.txt"] = (ROOT / "packages/update/licenses/updates.txt").read_bytes()
     for data in items.values():
         for marker in (b"/Users/", str(ROOT).encode(), b"-----BEGIN PRIVATE KEY-----",
                        b"ghp_", b"github_pat_"):

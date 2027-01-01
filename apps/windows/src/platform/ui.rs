@@ -21,6 +21,7 @@ mod play;
 #[cfg(test)]
 mod replay;
 mod system;
+mod update;
 use controls::*;
 
 const TRAY: u32 = WM_APP + 47;

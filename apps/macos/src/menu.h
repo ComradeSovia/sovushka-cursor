@@ -1,6 +1,7 @@
 // Visible, per-user desktop services. Nothing registers at install time.
 #import <ServiceManagement/ServiceManagement.h>
 #import <CoreServices/CoreServices.h>
+#include "../../update.h"
 
 extern const char *sovia_release_url(void);
 extern int sovia_check_location(const char *location, char version[33]);
@@ -62,8 +63,8 @@ static BOOL montereyLogin(BOOL toggle) {
 }
 #pragma clang diagnostic pop
 
-// A HEAD request is sufficient. Do not follow the redirect, receive an
-// installer, send cookies, or honor a server-supplied download address.
+// Reminder checks only inspect the release header. A separate verified
+// download starts after the user explicitly selects Update Now.
 @interface OwlMenu : NSObject <NSURLSessionTaskDelegate>
 - (instancetype)initWithMenu:(NSMenu *)menu status:(NSStatusItem *)status;
 - (void)refresh;
@@ -79,6 +80,12 @@ static BOOL montereyLogin(BOOL toggle) {
     NSTimer *timer;
     NSString *available;
     BOOL showResult;
+    SoviaUpdate *download;
+    NSTimer *downloadTimer;
+    NSPanel *progressPanel;
+    NSProgressIndicator *progress;
+    NSTextField *progressLabel;
+    NSButton *cancelButton;
 }
 - (instancetype)initWithMenu:(NSMenu *)menu status:(NSStatusItem *)status {
     if (!(self = [super init]))
@@ -140,6 +147,8 @@ static BOOL montereyLogin(BOOL toggle) {
     complete(nil);
 }
 - (void)mark:(NSString *)version {
+    if (download)
+        return;
     available = version;
     check.title = version ? [NSString stringWithFormat:@"Version %@ Available…", version]
                           : request ? @"Checking for Updates…" : @"Check for Updates…";
@@ -148,11 +157,122 @@ static BOOL montereyLogin(BOOL toggle) {
     bar.button.toolTip = version ? [NSString stringWithFormat:@"Sovushka %@ is available", version]
                                   : @"Sovushka Cursor";
 }
+- (void)closeUpdate:(BOOL)keep {
+    [downloadTimer invalidate];
+    downloadTimer = nil;
+    [progressPanel orderOut:nil];
+    progressPanel = nil;
+    progressLabel = nil;
+    progress = nil;
+    cancelButton = nil;
+    sovia_update_finish(download, keep);
+    download = NULL;
+    [self mark:nil];
+}
+- (void)cancelUpdate:(id)sender {
+    if (cancelButton.enabled)
+        [self closeUpdate:NO];
+}
+- (void)updateFailure:(NSString *)reason {
+    [self closeUpdate:NO];
+    NSAlert *alert = [NSAlert new];
+    alert.messageText = @"Sovushka wasn’t updated";
+    alert.informativeText = [reason stringByAppendingString:@" Your current version is still running."];
+    [alert addButtonWithTitle:@"Close"];
+    [alert addButtonWithTitle:@"Open Release Page"];
+    if ([alert runModal] == NSAlertSecondButtonReturn)
+        [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@(sovia_release_url())]];
+}
+- (void)pollDownload {
+    int value = sovia_update_poll(download);
+    if (value < 0) {
+        [self updateFailure:@(sovia_update_error(download))];
+        return;
+    }
+    if (value < 100) {
+        progress.indeterminate = value == 0;
+        if (value) {
+            progress.doubleValue = value;
+            progressLabel.stringValue = value == 99 ? @"Verifying installer…"
+                : [NSString stringWithFormat:@"Downloading update… %d%%", value];
+        }
+        return;
+    }
+    [downloadTimer invalidate];
+    downloadTimer = nil;
+    cancelButton.enabled = NO;
+    progressLabel.stringValue = @"Opening macOS Installer…";
+    progress.doubleValue = 100;
+    const char *path = sovia_update_path(download);
+    if (!path) {
+        [self updateFailure:@"The verified installer is missing."];
+        return;
+    }
+    NSURL *package = [NSURL fileURLWithPath:@(path)];
+    NSDictionary *properties = @{
+        (__bridge NSString *)kLSQuarantineTypeKey: (__bridge NSString *)kLSQuarantineTypeWebDownload,
+        (__bridge NSString *)kLSQuarantineAgentNameKey: @"Sovushka Cursor",
+        (__bridge NSString *)kLSQuarantineOriginURLKey: [NSURL URLWithString:@(sovia_release_url())]
+    };
+    NSError *error = nil;
+    if (![package setResourceValue:properties forKey:NSURLQuarantinePropertiesKey error:&error]) {
+        [self updateFailure:@"Couldn’t apply macOS download protections."];
+        return;
+    }
+    NSURL *installer = [NSURL fileURLWithPath:@"/System/Library/CoreServices/Installer.app"];
+    NSWorkspaceOpenConfiguration *config = NSWorkspaceOpenConfiguration.configuration;
+    [NSWorkspace.sharedWorkspace openURLs:@[package] withApplicationAtURL:installer configuration:config
+        completionHandler:^(NSRunningApplication *app, NSError *failure) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (!self->download)
+                    return;
+                if (failure || !app) {
+                    [self updateFailure:@"Couldn’t open macOS Installer."];
+                    return;
+                }
+                [self closeUpdate:YES];
+                [NSApp terminate:nil];
+            });
+        }];
+}
+- (void)downloadVersion:(NSString *)version {
+    if (download)
+        return;
+    download = sovia_update_start(version.UTF8String, SoviaMac);
+    if (!download) {
+        [self updateFailure:@"Couldn’t start a verified update."];
+        return;
+    }
+    check.title = @"Update in Progress…";
+    progressPanel = [[NSPanel alloc] initWithContentRect:NSMakeRect(0, 0, 366, 135)
+        styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO];
+    progressPanel.title = [NSString stringWithFormat:@"Sovushka %@", version];
+    progressPanel.releasedWhenClosed = NO;
+    progressPanel.hidesOnDeactivate = NO;
+    progressLabel = [NSTextField labelWithString:@"Verifying release signature…"];
+    progressLabel.frame = NSMakeRect(21, 94, 324, 21);
+    progress = [[NSProgressIndicator alloc] initWithFrame:NSMakeRect(22, 65, 322, 20)];
+    progress.minValue = 0;
+    progress.maxValue = 100;
+    progress.indeterminate = YES;
+    [progress startAnimation:nil];
+    cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelUpdate:)];
+    cancelButton.frame = NSMakeRect(246, 14, 104, 32);
+    cancelButton.keyEquivalent = @"\e";
+    for (NSView *view in @[progressLabel, progress, cancelButton])
+        [progressPanel.contentView addSubview:view];
+    [progressPanel center];
+    [progressPanel makeKeyAndOrderFront:nil];
+    __weak OwlMenu *weak = self;
+    downloadTimer = [NSTimer scheduledTimerWithTimeInterval:0.2 repeats:YES block:^(NSTimer *timer) {
+        [weak pollDownload];
+    }];
+}
 - (void)presentResult:(int)result version:(NSString *)version {
     NSAlert *alert = [NSAlert new];
     if (result > 0) {
-        alert.messageText = [NSString stringWithFormat:@"Sovushka %@ is available", version];
-        alert.informativeText = @"Open the release page to choose a download. Nothing has been installed.";
+        alert.messageText = [NSString stringWithFormat:@"Update to Sovushka %@?", version];
+        alert.informativeText = @"Sovushka will download the universal Mac installer, verify the signed release and its contents, then quit when macOS Installer opens. Follow the installer to finish and reopen Sovushka from Applications.";
     } else if (result == 0) {
         alert.messageText = @"Sovushka is up to date";
         alert.informativeText = [NSString stringWithFormat:@"Installed version %@",
@@ -162,12 +282,19 @@ static BOOL montereyLogin(BOOL toggle) {
         alert.informativeText = @"Check your connection or visit the release page.";
     }
     [alert addButtonWithTitle:result > 0 ? @"Later" : @"OK"];
+    if (result > 0)
+        [alert addButtonWithTitle:@"Update Now"];
     if (result != 0)
-        [alert addButtonWithTitle:@"Open Download Page"];
-    if ([alert runModal] == NSAlertSecondButtonReturn)
+        [alert addButtonWithTitle:@"Open Release Page"];
+    NSModalResponse choice = [alert runModal];
+    if (result > 0 && choice == NSAlertSecondButtonReturn)
+        [self downloadVersion:version];
+    else if ((result < 0 && choice == NSAlertSecondButtonReturn) || choice == NSAlertThirdButtonReturn)
         [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@(sovia_release_url())]];
 }
 - (void)fetch:(BOOL)manual {
+    if (download)
+        return;
     showResult |= manual;
     if (request)
         return;
@@ -203,9 +330,12 @@ static BOOL montereyLogin(BOOL toggle) {
     [request resume];
 }
 - (void)checkNow:(id)sender {
-    if (available) {
-        [self presentResult:1 version:available];
+    if (download) {
+        [progressPanel makeKeyAndOrderFront:nil];
+    } else if (available) {
+        NSString *version = available;
         [self mark:nil];
+        [self presentResult:1 version:version];
     } else {
         [self fetch:YES];
     }
@@ -239,6 +369,8 @@ static BOOL montereyLogin(BOOL toggle) {
 }
 - (void)stop {
     [timer invalidate];
+    if (download)
+        [self closeUpdate:NO];
     [session invalidateAndCancel];
     session = nil;
 }

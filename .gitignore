@@ -7,6 +7,10 @@
 !/LICENSE
 !/Makefile
 !/README.md
+!/AGENTS.md
+!/docs/
+!/docs/guide.md
+!/docs/build.md
 !/media/
 !/media/sovushka.gif
 !/media/download.gif
@@ -352,3 +356,26 @@
 !/tools/typing.en.json
 !/tools/validate-gltf.js
 !/tools/verify.py
+
+# Verified desktop updates and release tooling. Private keys are never source files.
+!/apps/update.h
+!/apps/update_bridge.rs
+!/packages/update/
+!/packages/update/Cargo.toml
+!/packages/update/release.pub
+!/packages/update/src/
+!/packages/update/src/lib.rs
+!/packages/update/src/manifest.rs
+!/packages/update/src/network.rs
+!/packages/update/src/stage.rs
+!/packages/update/src/tests.rs
+!/packages/update/examples/
+!/packages/update/examples/verify_release.rs
+!/packages/update/licenses/
+!/packages/update/licenses/updates.txt
+!/tools/release/
+!/tools/release/manifest.py
+!/tools/release/sign.swift
+!/apps/windows/src/platform/ui/update.rs
+!/apps/linux/src/update.cpp
+!/apps/linux/src/update.h

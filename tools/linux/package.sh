@@ -42,14 +42,14 @@ if [ "$set_mode" = "--test" ]; then
     link "$obj/test-mouse" "$obj/test-mouse.o" "$@"
     "$obj/test-mouse"
 fi
-for file in main settings services x11 wayland kwin gnome; do
+for file in main settings services update x11 wayland kwin gnome; do
     compile "$src/$file.cpp" "$obj/$file.o"
     set -- "$@" "$obj/$file.o"
 done
 if [ "$set_mode" = "--test" ]; then
     compile apps/linux/tests/settings.cpp "$obj/test-settings.o"
     link "$obj/test-settings" "$obj/test-settings.o" "$obj/field.o" \
-        "$obj/settings.o" "$obj/services.o" "$obj/x11.o" "$obj/wayland.o" "$obj/kwin.o" "$obj/gnome.o" "$obj/layer.o" "$obj/xdg.o"
+        "$obj/settings.o" "$obj/services.o" "$obj/update.o" "$obj/x11.o" "$obj/wayland.o" "$obj/kwin.o" "$obj/gnome.o" "$obj/layer.o" "$obj/xdg.o"
     "$obj/test-settings"
 fi
 link "$dir/Sovushka" "$@" "$obj/layer.o" "$obj/xdg.o"

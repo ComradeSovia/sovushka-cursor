@@ -11,8 +11,8 @@ Move the mouse to lead the owl. The standard build keeps your Windows pointer vi
 Find the monochrome owl in the notification area, including hidden icons. Left-click for **Settings** or right-click for the menu. Closing Settings leaves Sovushka running in the tray. Launching the app again opens Settings. **Pause** temporarily hides the overlay and **Quit** exits.
 
 - **Start at sign-in** adds a shortcut in your Windows Startup folder. Turn it off to remove the shortcut. Windows may also control the shortcut in **Startup apps**.
-- **Check for updates…** checks the current public version using a header request to the project's GitHub Releases page. Choose **Yes** to open the download page in your browser.
-- **Notify me about updates** enables a daily version check while the app runs. It is off by default. Sovushka never downloads or installs an update automatically.
+- **Check for updates…** looks up the latest release. Choose **Update now** to verify the signed release list, download Setup and check its contents. Sovushka quits when Setup opens. Finish the wizard to update. Choose **Release page** for a portable ZIP or **Later** to skip.
+- **Notify me about updates** enables a daily check while running. It is off by default. Reminders only check the version. Each download requires your approval.
 
 Windows 10 uses the native title bar and falls back to older sizing APIs where necessary. Capture exclusion is requested only on Windows 10 version 2004 and later when presentation pause is enabled. Use **Pause** before recording when the owl must be hidden.
 

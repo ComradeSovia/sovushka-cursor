@@ -4,10 +4,10 @@ Choose **one** package for your x86-64 computer. These packages are unsigned. Th
 
 | System | Package | Install from the download folder |
 | --- | --- | --- |
-| Debian 12 or 13, Ubuntu 24.04 or 26.04 LTS and compatible derivatives such as Linux Mint 22 | DEB | `sudo apt install ./sovushka-cursor_0.10.0-1_amd64.deb` |
-| Fedora Workstation or KDE | RPM | `sudo dnf install ./sovushka-cursor-0.10.0-1.x86_64.rpm` |
-| openSUSE Tumbleweed | RPM | `sudo zypper install ./sovushka-cursor-0.10.0-1.x86_64.rpm` |
-| Arch Linux and compatible rolling distributions with current libraries | Pacman | `sudo pacman -U ./sovushka-cursor-0.10.0-1-x86_64.pkg.tar.zst` |
+| Debian 12 or 13, Ubuntu 24.04 or 26.04 LTS and compatible derivatives such as Linux Mint 22 | DEB | `sudo apt install ./sovushka-cursor_0.11.0-1_amd64.deb` |
+| Fedora Workstation or KDE | RPM | `sudo dnf install ./sovushka-cursor-0.11.0-1.x86_64.rpm` |
+| openSUSE Tumbleweed | RPM | `sudo zypper install ./sovushka-cursor-0.11.0-1.x86_64.rpm` |
+| Arch Linux and compatible rolling distributions with current libraries | Pacman | `sudo pacman -U ./sovushka-cursor-0.11.0-1-x86_64.pkg.tar.zst` |
 | SteamOS or a compatible desktop without administrator access | Portable archive | Extract `Sovushka-SteamOS-x86_64.tar.gz` and run `bash Install.sh` in that directory. |
 
 For a managed or immutable installation, use the portable archive if your desktop already has the required libraries. Keep the system's normal package verification policy. For local builds you can compare all files with the supplied SHA-256 list before installing.
@@ -16,7 +16,7 @@ For a managed or immutable installation, use the portable archive if your deskto
 
 Open **Sovushka Cursor** from the app menu. Move inside the preview, enable **Show red ball** and try **Start desktop follow**. Open the app again or use the tray to return to Settings. **Pause follow** removes the owl. **Quit** exits. To keep following after your next sign-in, choose **Options → Start at login**. You can also find this option in the tray. On desktops without a tray, relaunch the app to reopen Settings.
 
-**Options → Check for updates…** checks the public release version. **Notify me about updates** enables a daily check while running. Both use a header-only request to the project's GitHub Releases page. A new version appears under **Options** and in a tray notification if your desktop supports it. Choose **Open download page** to visit the release in your browser. Downloading and installing always require your action.
+**Options → Check for updates…** checks the latest version. **Notify me about updates** enables a daily check while running. Both use a header-only request. Choose **Later** to skip or **Update now** to download and verify the matching package. Finish the installation in your software manager, then restart Sovushka. If an archive viewer opens, choose **Show in folder** and use the command above. Unrecognized installations offer the release page for a manual download.
 
 - **KDE Plasma Wayland** uses a temporary KWin script to read pointer position. Pausing or quitting removes the script.
 - **GNOME Wayland** uses the included **Sovushka Follow** extension. After installing the system package, sign out and back in so GNOME discovers it. Enable it in **Extensions**, or run `gnome-extensions enable sovushka@sovia.work` as your normal user. Then choose **Start desktop follow** in the active Settings window. The extension targets GNOME Shell 45–51. It has been exercised on 46, 50 and 51. It stays idle until you start Follow. To turn it off, run `gnome-extensions disable sovushka@sovia.work`. The portable archive alone does not install an extension.

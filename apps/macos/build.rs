@@ -1,4 +1,5 @@
 fn main() {
+    println!("cargo:rerun-if-changed=../update.h");
     println!("cargo:rerun-if-changed=src/mac.m");
     println!("cargo:rerun-if-changed=src/settings.h");
     println!("cargo:rerun-if-changed=src/behavior.h");

@@ -2089,8 +2089,16 @@ static void selectionChanged(AXObserverRef observer, AXUIElementRef element, CFS
     dispatch_resume(timer);
     avoidWriting = smoke || (preferences && ![preferences boolForKey:@"OwlKeepWriting"]);
     [self reset];
-    if (getenv("OWL_SMOKE") && getenv("OWL_CHASE")) {
-        [self checkPursuit];
+    if (smoke && getenv("OWL_CHASE")) {
+        NSPoint p = pin.frame.origin;
+        NSPoint local = decor.marker.superlayer.position;
+        NSRect primary = screens.firstObject.frame;
+        checkWindow(hypot(p.x + local.x - NSMidX(primary), p.y + local.y - NSMidY(primary)) < .001,
+                    @"Misplaced initial red dot");
+        // Start the timed gesture once AppKit can service the display timer.
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self checkPursuit];
+        });
         return;
     }
     if (checking) {

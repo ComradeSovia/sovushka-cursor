@@ -15,7 +15,9 @@ For portable use, skip installation and open `Sovushka` directly in Dolphin. If 
 
 **Live 3D** and **Baked** use the same animations. Choose **Show red ball** to mark the pointer. To see the effect at its configured size, choose **Full-screen preview**. Move, click, drag or scroll inside the preview. Press **Escape** or select **Close preview** to return.
 
-Open Settings from the tray or launch Sovushka again. **Pause follow** removes the overlay. **Quit** exits the app. **Options → Check for updates…** checks the public release version. **Notify me about updates** is optional. Only **Open download page** opens your browser. Sovushka never downloads or installs a new version on its own.
+Open Settings from the tray or launch Sovushka again. **Pause follow** removes the overlay. **Quit** exits the app.
+
+**Options → Check for updates…** checks the public release version. Daily reminders are optional. If you installed with `Install.sh`, choose **Update now** to download, verify and test the new version before replacing the local program and restarting. Choose **Later** to skip. If you run directly from an extracted folder, use **Open release page** to download a fresh copy.
 
 - **KDE Plasma Wayland** uses a click-through layer. Starting follow temporarily loads a KWin script for pointer coordinates. Pausing or quitting removes it. Desktop follow responds to movement. Mouse buttons and scrolling also work inside the preview.
 - **Composited X11** supports movement, clicks, drags, wheel actions and **Click to move**. XInput 2.1, the Shape extension and an ARGB visual are required.
@@ -48,7 +50,7 @@ The offline self-test checks both renderers. It does not start a desktop overlay
 
 ## Build from the source tree
 
-On an x64 Linux development machine, use a current Rust toolchain, Python 3, GNU Make, a C++17 compiler, pkg-config, wayland-scanner and the development packages for the libraries above. On Debian 12, use `build-essential`, `pkg-config`, `python3`, `qt6-base-dev`, `qt6-wayland`, `libxi-dev`, `libx11-dev`, `libxext-dev`, `libxrender-dev`, `libwayland-dev`, `libwayland-bin` and `wayland-protocols`.
+On an x64 Linux development machine, use a current Rust toolchain, Python 3, GNU Make, CMake, a C++17 compiler, pkg-config, wayland-scanner and the development packages for the libraries above. On Debian 12, use `build-essential`, `cmake`, `pkg-config`, `python3`, `qt6-base-dev`, `qt6-wayland`, `libxi-dev`, `libx11-dev`, `libxext-dev`, `libxrender-dev`, `libwayland-dev`, `libwayland-bin` and `wayland-protocols`.
 
 ```sh
 make steamos

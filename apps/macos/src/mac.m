@@ -167,6 +167,7 @@ static NSWindow *overlay(NSInteger level) {
     return window;
 }
 #import "settings.h"
+#import "menu.h"
 #import "behavior.h"
 @interface Owl : NSObject <NSApplicationDelegate, NSMenuDelegate>
 - (void)selectionActivity:(AXObserverRef)source;
@@ -216,6 +217,7 @@ static void selectionChanged(AXObserverRef observer, AXUIElementRef element, CFS
     BOOL maskedBall;
     CGFloat radius;
     NSStatusItem *status;
+    OwlMenu *services;
     CALayer *sprite;
     id baseAtlas, actingAtlas;
     id monitor, localPointer, keys;
@@ -837,6 +839,7 @@ static void selectionChanged(AXObserverRef observer, AXUIElementRef element, CFS
 }
 - (void)menuWillOpen:(NSMenu *)menu {
     inMenu = YES;
+    [services refresh];
     [self finishSettingsPress];
     [self standDownArrow];
     [self updateAccess];
@@ -2161,13 +2164,8 @@ static void selectionChanged(AXObserverRef observer, AXUIElementRef element, CFS
     }
     if (!getenv("OWL_SMOKE")) {
         status = [NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
-        NSImage *owl = [[NSImage alloc] initWithContentsOfFile:resource(@"tray.png")];
-        if (owl) {
-            owl.size = NSMakeSize(19, 19);
-            status.button.image = owl;
-        } else
-            status.button.title = @"🦉";
-        status.button.toolTip = @"Sovushka";
+        status.button.image = owlStatusImage();
+        status.button.toolTip = @"Sovushka Cursor";
     }
 
     NSMenu *menu = [NSMenu new];
@@ -2175,16 +2173,21 @@ static void selectionChanged(AXObserverRef observer, AXUIElementRef element, CFS
     [menu addItemWithTitle:@"Settings…" action:@selector(showSettings:) keyEquivalent:@","].target = self;
     NSMenuItem *pauseItem = [menu addItemWithTitle:@"Pause" action:@selector(toggle:) keyEquivalent:@""];
     pauseItem.target = self;
+    services = [[OwlMenu alloc] initWithMenu:menu status:status];
     [menu addItem:NSMenuItem.separatorItem];
     [menu addItemWithTitle:@"Quit" action:@selector(terminate:) keyEquivalent:@"q"];
     status.menu = menu;
     if (getenv("OWL_SMOKE")) {
-        checkWindow(menu.numberOfItems == 4 && !settings &&
+        checkWindow(menu.numberOfItems == 9 && !settings && owlStatusImage().isTemplate &&
+                        NSApp.activationPolicy == NSApplicationActivationPolicyAccessory &&
                         [menu itemAtIndex:0].action == @selector(showSettings:),
                     @"Settings controls leaked into menu");
         checkWindow([[menu itemAtIndex:0].title isEqualToString:@"Settings…"] &&
                         [pauseItem.title isEqualToString:@"Pause"] &&
-                        [[menu itemAtIndex:3].title isEqualToString:@"Quit"],
+                        [[menu itemAtIndex:3].title isEqualToString:@"Open at Login"] &&
+                        [[menu itemAtIndex:5].title isEqualToString:@"Check for Updates…"] &&
+                        [[menu itemAtIndex:6].title isEqualToString:@"Notify Me About Updates"] &&
+                        [[menu itemAtIndex:8].title isEqualToString:@"Quit"],
                     @"Unexpected menu language");
         [self toggle:pauseItem];
         checkWindow([pauseItem.title isEqualToString:@"Resume"], @"Missing Resume title");
@@ -2368,12 +2371,19 @@ static void selectionChanged(AXObserverRef observer, AXUIElementRef element, CFS
                name:NSWorkspaceActiveSpaceDidChangeNotification
              object:nil];
     [self installPointerMonitors];
+    if (!checking && !mode)
+        [services start];
     [self updateAutomaticPause];
     [self requestPointerSnapshot];
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--settings"])
         [self showSettings:nil];
 }
+- (BOOL)applicationShouldHandleReopen:(NSApplication *)app hasVisibleWindows:(BOOL)visible {
+    [self showSettings:nil];
+    return NO;
+}
 - (void)applicationWillTerminate:(NSNotification *)note {
+    [services stop];
     liveInput = NO;
     if (appearanceObserver)
         [NSApp removeObserver:self forKeyPath:@"effectiveAppearance"];

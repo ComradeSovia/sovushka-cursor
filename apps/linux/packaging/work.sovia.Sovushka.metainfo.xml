@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>work.sovia.Sovushka</id>
+  <name>Sovushka Cursor</name>
+  <summary>Customize mouse pointer animations</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT AND CC-BY-4.0</project_license>
+  <developer_name>Comrade Sovia</developer_name>
+  <description>
+    <p>Sovushka follows your mouse as you work. Choose her size, switch
+    between live and pre-rendered animation and preview pointer effects.
+    Mouse clicks pass through to the application beneath the overlay.</p>
+    <p>Desktop follow works on composited X11, KDE Plasma Wayland and GNOME
+    Wayland with the optional Sovushka Follow extension. Start at login
+    and version reminders are optional.</p>
+  </description>
+  <url type="homepage">https://github.com/ComradeSovia/sovushka-cursor</url>
+  <launchable type="desktop-id">work.sovia.Sovushka.desktop</launchable>
+  <provides><binary>sovushka</binary></provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.10.0" date="2027-01-01" type="stable"/>
+  </releases>
+</component>

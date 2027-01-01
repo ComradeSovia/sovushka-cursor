@@ -1,6 +1,7 @@
 """Embed one fallback sheet and the local WebGL assets, with zero network requests."""
 
 import base64
+import os
 import re
 from pathlib import Path
 
@@ -31,10 +32,11 @@ def inline(match):
 
 
 html = re.sub(r'<script src="([^"]+)"></script>', inline, html)
-Path("dist").mkdir(exist_ok=True)
-Path("dist/Sovushka.html").write_bytes(html.encode("utf-8"))
+dist = Path(os.environ.get("SOVUSHKA_DIST") or "dist")
+dist.mkdir(exist_ok=True, parents=True)
+(dist / "Sovushka.html").write_bytes(html.encode("utf-8"))
 
 # Same offline player, opened directly on the editable cursor test surface.
-Path("dist/Sovushka-liquid.html").write_bytes(
+(dist / "Sovushka-liquid.html").write_bytes(
     html.replace('<html lang="en">', '<html lang="en" data-initial="liquid">', 1).encode("utf-8")
 )

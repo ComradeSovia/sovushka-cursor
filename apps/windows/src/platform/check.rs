@@ -32,6 +32,18 @@ fn run(report: &mut String) -> Result<(), String> {
     let mut displays = Monitors::new(sink.0);
     let primary = displays.at([0, 0]);
     let _ = writeln!(report, "Primary display {primary:?}");
+    // Exercise the early Windows 10 path even on a modern test machine.
+    let legacy = compat::Api::default();
+    let dpi = legacy.dpi(sink.0);
+    let frame = legacy.frame(WS_CAPTION | WS_SYSMENU, WS_EX_CONTROLPARENT, dpi);
+    if dpi == 0 || frame[1] <= 0 {
+        return Err("Legacy monitor or caption metrics unavailable".into());
+    }
+    let _ = writeln!(
+        report,
+        "Windows build {}, legacy DPI {dpi}, frame {frame:?} OK",
+        compat::api().build
+    );
     let foreground = unsafe { GetForegroundWindow() };
     ui::check()?;
     report.push_str("Hidden English settings, slider capture, independent values, defaults OK\n");

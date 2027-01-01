@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sovushka · Pose sheets</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#422b27;background:#fff9ef;font:15px system-ui}
+header{height:94px;display:flex;align-items:center;justify-content:space-between;margin:0 40px;border-bottom:1px solid #d8caba}
+h1{font:italic 42px Georgia;letter-spacing:-.05em;margin:0}
+header span{font-size:12px;letter-spacing:.18em;color:#8f5749;font-weight:600}
+main{width:100%;display:flex;justify-content:space-evenly;flex-wrap:wrap}
+main.night{background:#242335;color:#fff4ec}
+figure{margin:0;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}
+figcaption{font-size:14px;letter-spacing:.02em;line-height:24px}
+canvas:not([hidden]){display:block}
+body[data-sheet=actions] main{padding:10px 24px 24px}
+body[data-sheet=actions] figure{width:25%;height:346px}
+body[data-sheet=actions] figcaption{font:italic 22px Georgia;color:#624032}
+body[data-sheet=actions] figure:nth-child(4n+2),body[data-sheet=actions] figure:nth-child(4n+3){background:#f8eedf55;border-radius:26px}
+body[data-sheet=expressions] main{padding:14px 22px 18px}
+body[data-sheet=expressions] figure{width:25%;height:368px;gap:12px}
+body[data-sheet=expressions] canvas{border-radius:24px;background:linear-gradient(145deg,#d9ebf5,#f3f5ef)}
+body[data-sheet=expressions] figure:nth-child(2n) canvas{background:linear-gradient(145deg,#fbdccd,#fdf2e0)}
+body[data-sheet=expressions] figcaption{font:italic 22px Georgia;color:#624032}
+body[data-sheet=angles] main{padding:8px 20px 24px}
+body[data-sheet=angles] figure{width:25%;height:344px}
+body[data-sheet=sizes] main{height:370px;flex-wrap:nowrap;align-items:center}
+body[data-sheet=sizes] figure{align-self:stretch}
+body[data-sheet=sizes] figcaption small{display:block;opacity:.76;font-size:12px;line-height:18px}
+body[data-sheet=sizes] .box{height:294px;display:grid;place-items:center}
+</style>
+<script src="../../../art/runtime/mesh.js"></script>
+<script src="kinematics.js"></script>
+<script src="pursuit.js"></script>
+<script src="animation.js"></script>
+<script src="../renderer/sparks.js"></script>
+<script src="../renderer/renderer.js"></script>
+</head>
+<body>
+<header><h1>Sovushka</h1><span id="label"></span></header>
+<script src="proof.js"></script>
+</body>
+</html>

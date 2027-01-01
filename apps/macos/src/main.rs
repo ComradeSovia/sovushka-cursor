@@ -1,3 +1,6 @@
+#[path = "../../desktop.rs"]
+mod services;
+
 #[cfg(target_os = "macos")]
 mod mac {
     use sovushka::playground::Playground;

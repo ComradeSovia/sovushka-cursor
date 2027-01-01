@@ -52,16 +52,13 @@ _Static_assert(sizeof(PlayFrame) == 1944, "Unexpected playfield ABI");
 }
 - (instancetype)initWithFrame:(NSRect)frame {
     if ((self = [super initWithFrame:frame])) {
-        // Snow stays light in either system appearance. Use the matching
-        // native button contrast even when the adjacent form is dark.
-        self.appearance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
         owlArt = [[NSImage alloc] initWithContentsOfFile:resource(@"perch.png")];
         orbArt = [[NSImage alloc] initWithContentsOfFile:resource(@"ball.png")];
         [self setAccessibilityLabel:@"Character and ball preview"];
-        startButton = [self action:@"Play" x:14 width:66 tag:1];
-        nextButton = [self action:@"Next act" x:85 width:93 tag:2];
+        startButton = [self action:@"Test" x:14 width:66 tag:1];
+        nextButton = [self action:@"Next pose" x:85 width:93 tag:2];
         speedButton = [self action:@"0.5×" x:183 width:67 tag:3];
-        startButton.toolTip = @"Try clicks, dragging and scrolling in the snow.";
+        startButton.toolTip = @"Test mouse clicks, dragging and scrolling here.";
         nextButton.toolTip = @"Show the next expression and pose.";
         speedButton.toolTip = @"Switch between half and normal speed in the preview.";
         slow = YES;
@@ -69,7 +66,7 @@ _Static_assert(sizeof(PlayFrame) == 1944, "Unexpected playfield ABI");
         hint = [NSTextField labelWithString:@"Actual size"];
         hint.frame = NSMakeRect(6, 486, 252, 24);
         hint.font = [NSFont systemFontOfSize:12 weight:NSFontWeightMedium];
-        hint.textColor = inkColor(0x355774);
+        hint.textColor = NSColor.secondaryLabelColor;
         hint.alignment = NSTextAlignmentCenter;
         [self addSubview:hint];
     }
@@ -82,13 +79,24 @@ _Static_assert(sizeof(PlayFrame) == 1944, "Unexpected playfield ABI");
     return NO;
 }
 - (void)drawRect:(NSRect)dirty {
-    drawOwlScenery(self.bounds);
+    [NSColor.controlBackgroundColor setFill];
+    NSRectFill(self.bounds);
+    [NSColor.separatorColor setFill];
+    NSRectFillUsingOperation(NSMakeRect(NSWidth(self.bounds) - .5, 0, .5, NSHeight(self.bounds)),
+                             NSCompositingOperationSourceOver);
+    NSMutableParagraphStyle *center = [NSMutableParagraphStyle new];
+    center.alignment = NSTextAlignmentCenter;
+    [@"Mouse Preview" drawInRect:NSMakeRect(0, 64, NSWidth(self.bounds), 24) withAttributes:@{
+        NSFontAttributeName: [NSFont systemFontOfSize:14 weight:NSFontWeightSemibold],
+        NSForegroundColorAttributeName: NSColor.secondaryLabelColor,
+        NSParagraphStyleAttributeName: center
+    }];
     if (_playing)
         return;
     CGFloat w = NSWidth(self.bounds), h = NSHeight(self.bounds);
     CGFloat scale = fmin(1., fmin(224. / _height, 212. / (_height * .69 + (_showBall ? _diameter : 0))));
     CGFloat points = scale * _height, diameter = scale * _diameter;
-    CGFloat foot = 383 + (h - 524.) * .45 - (139. - points) * .20;
+    CGFloat foot = h * .49 + points * .44;
     CGFloat x = w * .5 - (_showBall ? .135 * points + diameter * .16 : 0);
     NSGraphicsContext.currentContext.imageInterpolation = NSImageInterpolationHigh;
     [owlArt drawInRect:NSMakeRect(x - .75 * points, foot - 1.189 * points, 1.5 * points, 1.5 * points)
@@ -234,7 +242,7 @@ _Static_assert(sizeof(PlayFrame) == 1944, "Unexpected playfield ABI");
     sparkles = nil;
     base = nil;
     expressions = nil;
-    startButton.title = @"Play";
+    startButton.title = @"Test";
     [self refresh];
     if (_playChanged)
         _playChanged(NO);

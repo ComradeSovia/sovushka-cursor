@@ -82,7 +82,7 @@ fn cursor_is_visible_and_centered_without_changing_system_state() {
     assert_eq!(before, current());
 }
 fn dpi_diameter() -> u32 {
-    (19 * unsafe { GetDpiForSystem() }.clamp(96, 480) + 48) / 96
+    (19 * compat::system_dpi().clamp(96, 480) + 48) / 96
 }
 #[test]
 fn backup_survives_normal_exit_guard_death_and_external_choice() {

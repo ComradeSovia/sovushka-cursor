@@ -107,25 +107,32 @@ dependencies = [
 
 [[package]]
 name = "sovushka"
-version = "0.9.0"
+version = "0.10.0"
 
 [[package]]
 name = "sovushka-browser"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "sovushka",
 ]
 
 [[package]]
+name = "sovushka-linux"
+version = "0.10.0"
+dependencies = [
+ "sovushka-windows",
+]
+
+[[package]]
 name = "sovushka-macos"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "sovushka",
 ]
 
 [[package]]
 name = "sovushka-windows"
-version = "0.9.0-preview.3"
+version = "0.10.0"
 dependencies = [
  "png",
  "sovushka",

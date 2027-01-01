@@ -35,7 +35,7 @@ pub(super) struct Palette {
     thumb: u32,
     focus: u32,
     pub(in crate::platform) dark: bool,
-    high_contrast: bool,
+    pub(super) high_contrast: bool,
     action_text: u32,
     action_fill: u32,
 }
@@ -44,7 +44,7 @@ impl Palette {
     pub(super) fn colors(dark: bool) -> Self {
         if dark {
             Self {
-                paper: 0x242931,
+                paper: 0x202020,
                 ink: 0xf9f9fa,
                 muted: 0xc2c7d0,
                 line: 0x414650,
@@ -53,17 +53,17 @@ impl Palette {
                 well: 0x353a43,
                 switch: 0x636b78,
                 selected: 0x525a66,
-                accent: 0xe26250,
+                accent: 0x60b5ff,
                 thumb: 0xffffff,
                 focus: 0x8dc5ff,
                 high_contrast: false,
                 action_text: 0xffffff,
-                action_fill: 0xc54334,
+                action_fill: 0x0067c0,
                 dark,
             }
         } else {
             Self {
-                paper: 0xfbfaf7,
+                paper: 0xf3f3f3,
                 ink: 0x19191b,
                 muted: 0x555963,
                 line: 0xdfdfdf,
@@ -72,12 +72,12 @@ impl Palette {
                 well: 0xeae9e6,
                 switch: 0x9ca3ad,
                 selected: 0xffffff,
-                accent: 0xcc4636,
+                accent: 0x0067c0,
                 thumb: 0xffffff,
                 focus: 0x3179bb,
                 high_contrast: false,
                 action_text: 0xffffff,
-                action_fill: 0xc54334,
+                action_fill: 0x0067c0,
                 dark,
             }
         }
@@ -129,7 +129,11 @@ impl Palette {
             (&mut light as *mut u32).cast(),
             &mut bytes,
         );
-        Self::colors(ok == ERROR_SUCCESS && light == 0)
+        let mut p = Self::colors(ok == ERROR_SUCCESS && light == 0);
+        p.accent = colorref(GetSysColor(COLOR_HIGHLIGHT));
+        p.action_fill = p.accent;
+        p.action_text = colorref(GetSysColor(COLOR_HIGHLIGHTTEXT));
+        p
     }
 }
 
@@ -156,18 +160,19 @@ pub(super) unsafe fn theme(h: HWND, p: Palette) {
         }
     }
     // Keep the system caption, hit targets, snap behavior and accessibility.
-    // A compositor without color support simply retains its normal caption.
-    for (attr, value) in [
-        (DWMWA_USE_IMMERSIVE_DARK_MODE, u32::from(p.dark)),
-        (DWMWA_CAPTION_COLOR, colorref(p.paper)),
-        (DWMWA_TEXT_COLOR, colorref(p.ink)),
-    ] {
-        DwmSetWindowAttribute(
-            h,
-            attr as u32,
-            (&value as *const u32).cast(),
-            size_of::<u32>() as u32,
-        );
+    if compat::api().caption_colors() {
+        for (attr, value) in [
+            (DWMWA_USE_IMMERSIVE_DARK_MODE, u32::from(p.dark)),
+            (DWMWA_CAPTION_COLOR, colorref(p.paper)),
+            (DWMWA_TEXT_COLOR, colorref(p.ink)),
+        ] {
+            DwmSetWindowAttribute(
+                h,
+                attr as u32,
+                (&value as *const u32).cast(),
+                size_of::<u32>() as u32,
+            );
+        }
     }
     RedrawWindow(h, null(), null_mut(), RDW_INVALIDATE | RDW_ALLCHILDREN);
 }
@@ -208,7 +213,6 @@ pub(super) unsafe fn fonts(dpi: u32) -> [HFONT; FONT_COUNT] {
 
 #[derive(Default)]
 struct Cache {
-    scene: Scene,
     large: Option<Buffer>,
     small: Option<Buffer>,
 }
@@ -463,13 +467,23 @@ unsafe fn scenery(child: HWND, cache: &mut Cache, dest: HDC, s: Ui, mut r: RECT)
     let Some(b) = surface(&mut cache.large, w, s.px(PANEL[1])) else {
         return;
     };
+    b.pixels_mut().fill(0xff000000 | s.palette.field);
     let percent = if s.playing {
-        cache.scene.snowfield(b.pixels_mut(), w as usize);
         play::paint(child, b.pixels_mut(), w as usize, s.draft);
         100
     } else {
-        cache.scene.draw(b.pixels_mut(), w as usize, s.dpi, s.draft)
+        Scene::draw_pointer(b.pixels_mut(), w as usize, s.dpi, s.draft)
     };
+    r.top = s.px(56);
+    r.bottom = s.px(85);
+    text(
+        b.dc,
+        s.fonts[MEDIUM],
+        s.palette.muted,
+        r,
+        DT_CENTER,
+        "Mouse preview",
+    );
     r.top = s.px(485);
     r.bottom = s.px(510);
     let scaled;
@@ -485,7 +499,7 @@ unsafe fn scenery(child: HWND, cache: &mut Cache, dest: HDC, s: Ui, mut r: RECT)
         scaled = format!("Preview at {percent}%");
         &scaled
     };
-    text(b.dc, s.fonts[CAPTION], 0x355774, r, DT_CENTER, label);
+    text(b.dc, s.fonts[CAPTION], s.palette.muted, r, DT_CENTER, label);
     BitBlt(dest, 0, 0, w, h, b.dc, 0, 0, SRCCOPY);
 }
 

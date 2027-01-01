@@ -74,7 +74,8 @@ typedef struct {
                                                           height:w
                                                        mipmapped:YES];
     d.usage = MTLTextureUsageShaderRead;
-    d.storageMode = MTLStorageModeShared;
+    // Let Metal choose CPU-visible storage for this GPU. Intel and AMD
+    // textures need managed storage even on Macs with integrated graphics.
     id<MTLTexture> map = [device newTextureWithDescriptor:d];
     if (map) {
         [map replaceRegion:MTLRegionMake2D(0, 0, w, w)
@@ -197,22 +198,21 @@ typedef struct {
     d.storageMode = MTLStorageModePrivate;
     depth = [device newTextureWithDescriptor:d];
     pass.depthAttachment.texture = depth;
-    if (check) {
-        d.pixelFormat = MTLPixelFormatBGRA8Unorm;
-        d.storageMode = MTLStorageModeShared;
-        offline = [device newTextureWithDescriptor:d];
-    }
-    d.storageMode = MTLStorageModePrivate;
     d.pixelFormat = MTLPixelFormatR8Unorm;
     d.width = d.height = MIN(160, MAX(72, (n + 2) / 3));
     floorMap = [device newTextureWithDescriptor:d];
     floorPass.colorAttachments[0].texture = floorMap;
     _orb.drawableSize = CGSizeMake(q, q);
     if (check) {
-        d.storageMode = MTLStorageModeShared;
-        d.pixelFormat = MTLPixelFormatBGRA8Unorm;
-        d.width = d.height = q;
-        sampleBall = [device newTextureWithDescriptor:d];
+        MTLTextureDescriptor *readback =
+            [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
+                                                               width:n
+                                                              height:n
+                                                           mipmapped:NO];
+        readback.usage = MTLTextureUsageRenderTarget;
+        offline = [device newTextureWithDescriptor:readback];
+        readback.width = readback.height = q;
+        sampleBall = [device newTextureWithDescriptor:readback];
     }
 }
 
@@ -295,6 +295,13 @@ typedef struct {
         [command presentDrawable:drawable];
         if (highlight)
             [command presentDrawable:highlight];
+    } else if (_capture && offline.storageMode == MTLStorageModeManaged) {
+        // Only the offscreen fixture reads these textures back on the CPU.
+        id<MTLBlitCommandEncoder> blit = [command blitCommandEncoder];
+        [blit synchronizeResource:offline];
+        if (_lightBall)
+            [blit synchronizeResource:sampleBall];
+        [blit endEncoding];
     }
     [command commit];
     if (check) {

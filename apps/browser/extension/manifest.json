@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Sovushka Cursor",
   "description": "A little 3D owl keeps you company while you browse. She chases your pointer, plays with her ball and naps on her satchel.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "author": "Comrade Sovia",
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'"

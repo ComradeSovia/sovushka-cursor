@@ -172,5 +172,28 @@ fn main() {
     }
     if env::var("CARGO_CFG_TARGET_OS").unwrap() == "windows" {
         resources(out);
+        println!("cargo:rerun-if-changed=src/platform/startup.c");
+        let obj = out.join("startup.obj");
+        let status = if env::var("CARGO_CFG_TARGET_ENV").unwrap() == "msvc" {
+            Command::new("cl.exe")
+                .args(["/nologo", "/O2", "/c", "/MD", "src/platform/startup.c"])
+                .arg(format!("/Fo{}", obj.display()))
+                .status()
+        } else {
+            Command::new("x86_64-w64-mingw32-gcc")
+                .args(["-O2", "-c", "src/platform/startup.c", "-o"])
+                .arg(&obj)
+                .status()
+        };
+        assert!(
+            status.is_ok_and(|s| s.success()),
+            "The Windows SDK C compiler is required"
+        );
+        println!(
+            "cargo:rustc-link-arg-bin=sovushka-windows={}",
+            obj.display()
+        );
+        println!("cargo:rustc-link-lib=ole32");
+        println!("cargo:rustc-link-lib=uuid");
     }
 }

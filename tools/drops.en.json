@@ -1,0 +1,21 @@
+{
+  "title": "The little red ball",
+  "subtitle": "Watch the ball change shape as the pointer moves.",
+  "speed": "Replay   0.4×",
+  "zoom": "Close-up",
+  "stamp": "SOVUSHKA",
+  "overview": "The same ball marks the hotspot in every shape.",
+  "kinds": [
+    "Arrow",
+    "Text",
+    "Link",
+    "Horizontal",
+    "Vertical",
+    "Diagonal ↘",
+    "Diagonal ↗",
+    "Grab",
+    "Grabbing",
+    "Crosshair",
+    "Vertical text"
+  ]
+}

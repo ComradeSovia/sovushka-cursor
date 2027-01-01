@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Sovushka browser checks</title>
+<style>body{margin:0}#pad{width:900px;height:680px;background:#d9edfb}</style>
+<div id="pad" style="cursor:default"></div><input id="text"><output id="result">running</output>
+<script src="../web/model.js"></script>
+<script src="../work/engine-fixture.js"></script>
+<script src="../web/runtime.js"></script>
+<script src="../web/preferences.js"></script>
+<script src="../web/sparks.js"></script>
+<script src="../web/renderer.js"></script>
+<script>
+// Deterministic time for the test only. DOM dispatch, CSS and WebGL are real.
+let now = 100, id = 0, view;
+const queue = new Map(), frames = new Map();
+Object.defineProperty(performance,'now',{value:()=>now});
+window.requestAnimationFrame = fn => {frames.set(++id,fn); return id;};
+window.cancelAnimationFrame = token => frames.delete(token);
+window.setTimeout = (fn,dt) => {queue.set(++id,[now+dt,fn]);return id;};
+window.clearTimeout = token => queue.delete(token);
+function advance(ms) {
+  now += ms;
+  for (const [k,[due,f]] of [...queue]) if (due <= now) {queue.delete(k);f();}
+  for (const [k,f] of [...frames]) {frames.delete(k);f(now);}
+}
+const create = OwlViewport;
+const atlas = location.search.includes('atlas');
+window.OwlViewport = host => (view = create(host,atlas));
+</script>
+<script src="../web/sovushka.js"></script>
+<script>
+(async () => {
+  const pad = document.getElementById('pad'), input = document.getElementById('text');
+  const status = () => Sovushka.status();
+  function check(test,msg){ if (!test) throw Error(msg); }
+  let seen = 0;
+  pad.addEventListener('pointerdown', () => ++seen);
+  function event(type,x=404,y=420,button=0,buttons=0,el=pad){
+    const detail={bubbles:true, cancelable:true,clientX:x,clientY:y,button,buttons,pointerType:'mouse',isPrimary:true};
+    const ev=type==='wheel'?new WheelEvent(type,detail):new PointerEvent(type,detail);
+    check(el.dispatchEvent(ev) && !ev.defaultPrevented, 'Event was intercepted');
+  }
+  function scroll(deltaX,deltaY,ctrlKey=false,shiftKey=false) {
+    const ev=new WheelEvent('wheel',{bubbles:true,cancelable:true,clientX:520,clientY:464,deltaX,deltaY,ctrlKey,shiftKey});
+    check(pad.dispatchEvent(ev) && !ev.defaultPrevented,'Scroll was intercepted');
+  }
+  function dot(x,y) {
+    const r = view.effects.marker.getBoundingClientRect();
+    check(!view.effects.marker.hidden && Math.abs(r.x+r.width*.5-x)<.05 &&
+      Math.abs(r.y+r.height*.5-y)<.05,'Off-center hotspot at '+now+' planned '+x+','+y+' got '+(r.x+r.width*.5)+','+(r.y+r.height*.5)+' raw '+status().hotspotX+','+status().hotspotY+' action '+status().action);
+  }
+  function action(clip){ check(status().action===clip, 'Expected ' + clip + ' got ' + status().action+' at '+now); }
+  try {
+    const requestedScale=Number(new URLSearchParams(location.search).get("scale")||devicePixelRatio);
+    check(devicePixelRatio===requestedScale,'Browser scale mismatch');
+    await OwlEngine.load();
+    Sovushka.size(162);
+    event('pointermove'); advance(0);
+    await view.ready;
+    check(status().renderer===(atlas?'Atlas':'WebGL2'), 'Unexpected renderer '+(view.failure||view.mode));
+    check(getComputedStyle(view.host).pointerEvents==='none', 'Hit testing enabled');
+    check(pad.style.cursor==='default', 'Companion changed cursor');
+    action('Rest'); dot(404,420);
+    for (const [css,channel,value] of [
+      ['text',2,.63],['pointer',2,-.86],['ew-resize',0,.46],['ns-resize',0,-.46],
+      ['nwse-resize',1,.445],['nesw-resize',1,-.445],['grab',3,.18],['grabbing',3,-.11],
+      ['crosshair',3,-.33],['vertical-text',0,.39],['default',2,0]
+    ]) {
+      pad.style.cursor=css;
+      event('pointermove',405,420);advance(1);advance(64);dot(405,420);
+      event('pointermove',404,420);advance(365);dot(404,420);
+      check(Math.abs(view.last.form[channel]-value)<.00001,'Drop failed on '+css+' '+view.last.form);
+      check(pad.style.cursor===css,'Lost special cursor '+css);
+    }
+    const start=status().centerX;
+    for (let i=0;i<10000;i++){ now+=.0006; event('pointermove',404+i*.02,420); }
+    check(frames.size === 1 && queue.size===0, 'Unbounded scheduler');
+    advance(9);action('Walk');
+    check(Math.abs(status().centerX-start)<2 && status().chasing,'Warped on first step');
+    dot(603.98,420);
+    for(let i=0;i<82;i++)advance(16);
+    check(!status().chasing&&status().centerX>start+67,'Did not finish without more input');
+    dot(603.98,420);
+    event('pointermove',404,420);advance(1);action('Walk');
+    for(let i=0;i<90;i++)advance(16);
+    check(!status().chasing && Math.abs(status().centerX-404)<60,'Did not turn back');
+    event('pointermove',130,416);advance(4);action('Run');dot(130,416);
+    for(let i=0;i<10;i++)advance(16);
+    const turning=status().centerX;
+    event('pointermove',809,300);advance(2);action('Run');dot(809,300);
+    check(atlas?!view.effects.guide.hidden:view.last.guide>0,'Destination ring missing');
+    check(Math.abs(status().centerX-turning)<10, 'Warped on reversal');
+    for(let i=0;i<22;i++)advance(16);
+    event('pointermove',404,420);advance(1);
+    for(let i=0;i<95;i++)advance(16);
+    check(!status().chasing&&view.effects.guide.hidden,'Unfinished return');
+    event('pointerdown');advance(0);action('Kick');
+    check(status().actor===status().side,'Wrong near foot'); dot(404,420);
+    const before=status().draws;
+    event('pointerup');advance(4);action('Kick');
+    check(status().draws===before,'Redundant redraw on release');
+    if(!atlas)check(view.effects.masked && !view.effects.orb.hidden,'No depth at contact');
+    event('pointermove',404.75,420.25);advance(2);dot(404.75,420.25);
+    check(status().draws===before && view.effects.orb.hidden && !view.effects.plain.hidden,
+      'Stale cutout followed the new hotspot');
+    advance(42);dot(404.75,420.25);
+    check(view.effects.orb.hidden===atlas && view.effects.plain.hidden!==atlas,'Fallback did not retire');
+    for(let i=0;i<32;++i){
+      event('pointerdown');event('pointerup');advance(19);action('Kick');
+    }
+    check(seen===33,'Page did not receive all clicks');
+    event('pointerdown');advance(2);event('pointermove',520,464,0,1);advance(10);action('Hold');
+    advance(23000);action('Hold');
+    event('pointerup',520,464);advance(2);action('Land');
+    event('pointerdown',520,464,2,2);advance(2);action('Tap');
+    check(status().actor===status().side,'Wrong near wing');
+    advance(84);dot(520,464);
+    check(!view.effects.canvas.hidden,'No right impact');
+    Sovushka.effects(false);advance(1);check(view.effects.canvas.hidden,'Effects stayed on');
+    Sovushka.effects(true);advance(1);
+    event('pointerup',520,464,2);event('pointerdown',520,464,1,4);advance(2);action('Flutter');
+    advance(86);dot(520,464);
+    check(!view.effects.canvas.hidden,'No middle locator');
+    event('pointerup',520,464,1);advance(5);
+    scroll(0,40);advance(2);action('Curl');
+    check(status().actor===1,'Positive roll');
+    const rollStart=status().draws;
+    for(let i=0;i<64;i++){scroll(0,1);advance(.35);}
+    check(status().draws===rollStart,'Roll restarted on momentum');
+    advance(340);action('Roll');dot(520,464);
+    const laid=status().centerX;
+    scroll(0,-40);advance(2);action('Roll');
+    check(status().actor===1&&Math.abs(status().centerX-laid)<2,'Reverse roll flipped sides');
+    for(let i=0;i<92;i++){scroll(0,-10);advance(16);action('Roll');}
+    let rose=false;
+    for(let i=0;i<114;i++){advance(16);if(status().action==='Rise')rose=true;}
+    check(rose&&!OwlRig.rolling(status().action),'Did not get up');
+    scroll(0,-40);advance(2);action('Curl');check(status().actor===-1,'Reverse start');
+    advance(125);action('Roll');
+    advance(680);action('Roll');
+    const onFloor=status().draws;
+    advance(276);check(status().draws===onFloor,'Redrew during the shoulder pause');
+    scroll(0,40);advance(2);action('Roll');
+    check(status().draws>onFloor,'Did not resume rolling');
+    scroll(20,0);advance(2);action('Stumble');
+    advance(1330);scroll(0,-32,true);advance(2);action('Stumble');
+    check(status().actor===-1,'Missing pinch');
+    advance(1350);scroll(10,0,false,true);advance(2);action('Curl');
+    const touch=new Event('touchstart',{bubbles:true,cancelable:true});
+    Object.defineProperty(touch,'touches',{value:[{clientX:370,clientY:380},{clientX:410,clientY:460}]});
+    check(pad.dispatchEvent(touch) && !touch.defaultPrevented,'Touch was intercepted');
+    advance(2);action('Stumble');dot(520,464);
+    advance(1450);check(['Watch','Peek'].includes(status().action),'No arrival glance');
+    advance(22300);action('Sleep');
+    check(!status().scheduled && queue.size===0 && frames.size===0,'Sleeper kept scheduling');
+    window.dispatchEvent(new KeyboardEvent('keydown',{bubbles:true}));advance(2);action('Wake');
+    Sovushka.redDot(false);advance(1);check(view.effects.marker.hidden,'Dot stayed on');
+    Sovushka.redDot(true);Sovushka.replaceArrow(true);event('pointermove',889);advance(7);
+    check(view.effects.marker.hidden && pad.style.cursor.includes('url(') && !pad.style.cursor.includes('none'),'Native cursor hotspot missing');
+    event('pointermove',889,420,0,0,input);advance(1);dot(889,420);
+    event('pointermove',889);advance(1);
+    check(view.effects.marker.hidden && pad.style.cursor.includes('url('),'Stationary cursor switch failed');
+    Sovushka.redDot(false);advance(1);event('pointermove',889);advance(1);
+    check(pad.style.cursor==='default'&&view.effects.marker.hidden,'Arrow missing without ball');
+    Sovushka.redDot(true);advance(1);
+    check(pad.style.cursor.includes('url(')&&view.effects.marker.hidden,'Double marker on stationary restore');
+    // The target may become a resizer or editor while the pointer is still.
+    // In all cases a custom cursor supplied by the page wins immediately.
+    const dynamic=document.createElement('div');
+    dynamic.style.cssText='position:fixed;left:8px;top:8px;width:50px;height:40px';
+    dynamic.append(document.createTextNode('\n   '),document.createElement('div'));
+    const rule=document.createElement('style');
+    rule.textContent='.owl-test-resize { cursor: ew-resize; }';
+    document.head.append(rule);document.body.append(dynamic);
+    event('pointermove',889,420,0,0,dynamic);advance(1);await Promise.resolve();
+    check(dynamic.style.cursor.includes('url(')&&pad.style.cursor==='default','No arrow over blank DOM');
+    dynamic.className='owl-test-resize';await Promise.resolve();advance(1);
+    check(dynamic.style.cursor===''&&getComputedStyle(dynamic).cursor==='ew-resize','Suppressed a stationary resizer');
+    dot(889,420);
+    dynamic.className='';await Promise.resolve();advance(1);
+    check(dynamic.style.cursor.includes('url(')&&view.effects.marker.hidden,'No stationary CSS restoration');
+    dynamic.contentEditable='true';await Promise.resolve();advance(1);
+    check(dynamic.style.cursor===''&&!view.effects.marker.hidden,'Suppressed new text edit');
+    dynamic.contentEditable='false';await Promise.resolve();advance(1);
+    check(dynamic.style.cursor.includes('url(')&&view.effects.marker.hidden,'Did not resume after edit');
+    dynamic.style.setProperty('cursor','crosshair','important');await Promise.resolve();advance(1);
+    check(dynamic.style.cursor==='crosshair'&&!view.effects.marker.hidden,'Clobbered a custom cursor');
+    dynamic.style.setProperty('cursor','default','important');await Promise.resolve();advance(1);
+    check(dynamic.style.cursor.includes('url('),'Lost default after custom cursor');
+    event('pointermove',889);advance(1);
+    check(dynamic.style.cursor==='default'&&dynamic.style.getPropertyPriority('cursor')==='important','Lost CSS priority');
+    rule.remove();dynamic.remove();
+    const snapshotSize=status().ballDiameter;
+    const bead=new Image();bead.src='data:image/png;base64,'+OwlData.ball;
+    await bead.decode();
+    for(const diameter of [8,19,32,64]){
+      Sovushka.ballSize(diameter);advance(1);
+      const middle=Math.min(diameter,63);
+      check(pad.style.cursor.includes(' '+middle+' '+middle+', auto')&&view.effects.marker.hidden,'Misaligned CSS ball '+diameter);
+      const raster=pad.style.cursor.match(/url\("(data:image\/png;base64,[^"]+)"\)/);
+      const stamp=new Image();stamp.src=raster[1];await stamp.decode();
+      check(stamp.width===middle*2+1&&stamp.height===stamp.width&&stamp.width<128,'Cursor image bounds');
+    }
+    Sovushka.ballSize(snapshotSize);advance(1);
+    pad.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true}));
+    advance(1);dot(889,420);
+    check(pad.style.cursor==='default','Menu retained CSS replacement');
+    event('pointermove',184,699,0,0,input);advance(7);
+    check(input.style.cursor==='' && pad.style.cursor==='default','Text cursor was altered');
+    event('pointermove',889);advance(7);
+    for(let i=0;i<130;i++)advance(16);
+    check(status().side===1, 'No edge reversal');
+    event('pointerdown',110,420,2,2);advance(2);action('Blink');
+    check(!view.effects.pulse.hidden,'No immediate order feedback');
+    const orderStart=status().centerX;
+    advance(62);action('Blink');
+    check(!view.effects.echo.hidden && view.last.opacity<.42,'Blink needs an echo before takeoff');
+    check(Math.abs(status().centerX-orderStart)<1,'Blink drift before cut');
+    advance(40);action('Blink');
+    check(Math.abs(status().centerX-110)<70,'Blink interpolated across screen');
+    let hit=false;
+    for(let i=0;i<135;i++){
+      advance(16);
+      if(status().action==='Tap'){
+        check(status().actor===-1&&Math.abs(status().centerX-110)<100,'Strike outside reach');
+        hit=true;
+      }
+    }
+    check(hit&&orderStart>735,'Queued strike missing');
+    Sovushka.replaceArrow(false);advance(1);
+    check(pad.style.cursor==='default','Could not restore the system pointer');
+    check(view.effects.echo.hidden,'Stale echo');
+    event('pointerdown',269,420,0,1);event('pointerup',269,420);advance(1);action('Slide');
+    const beforeSlide=status().centerX;
+    advance(60);action('Slide');dot(269,420);
+    check(status().centerX>beforeSlide&&status().centerX<beforeSlide+78,'Skid is not continuous');
+    advance(210);action('Kick');dot(269,420);
+    Sovushka.clickToMove(true);advance(1);
+    event('pointerdown',768,296,2,2);advance(8);action('Blink');
+    event('pointermove',298,450);advance(16);dot(298,450);
+    check(status().goalX===768 && status().goalY===296 && status().clickToMove,'Hover redirected the unit');
+    let committed=false;
+    for(let i=0;i<130;i++){
+      advance(16);
+      if(status().action==='Tap'){
+        committed=true;
+        dot(298,450);
+        check(Math.abs(status().centerX-768)<95,'Tap missed the command');
+      }
+    }
+    check(committed,'No attack at order');
+    Sovushka.clickToMove(false);advance(16);
+    action('Run');dot(298,450);
+    check(status().goalX===298,'Follow did not resume');
+    Sovushka.pause();Sovushka.resume();Sovushka.size(96);
+    event('pointermove',404,420);advance(1);await view.ready;
+    let steps=0;
+    for(let i=1;i<=180;i++){
+      event('pointermove',404-i*.30,420);advance(16.6666);
+      if(status().action==='Walk')steps++;
+      check(status().action!=='Run','Slow movement triggered a sprint');
+    }
+    check(steps>12,'Short steps missing');
+    const compose=(el,kind)=>{
+      const ev=new CompositionEvent('composition'+kind,{bubbles:true,cancelable:true});
+      check(el.dispatchEvent(ev)&&!ev.defaultPrevented,'Composition was intercepted');
+      advance(17);
+    };
+    // Empty fields, two screen positions and a DOM selection. Never type
+    // into the user session and never collect any entered value.
+    input.style.cssText='position:fixed;left:300px;top:396px;width:210px;height:28px';
+    event('pointermove',404,410,0,0,input);
+    for(let i=0;i<100;i++)advance(16);
+    compose(input,'start');
+    check(status().composing&&status().avoidInput&&!!(status().hidden&4),'IME marker not protected');
+    check(view.effects.marker.hidden&&status().goalX===404,'IME target mutated');
+    for(let i=0;i<120;i++)advance(16);
+    check(!(status().hidden&1)&&!status().chasing,'Did not make room');
+    input.style.top='12px';input.style.left='650px';
+    compose(input,'update');
+    check(!(status().hidden&4),'Stale caret geometry');
+    input.style.top='396px';input.style.left='300px';compose(input,'update');
+    Sovushka.avoidInput(false);advance(20);
+    check(!status().avoidInput&&!status().hidden,'IME disable');
+    Sovushka.avoidInput(true);advance(20);
+    check(!!(status().hidden&4),'IME re-enable');
+    compose(input,'end');
+    check(!status().hidden&&!status().composing,'Did not restore after composition');
+    const editable=document.createElement('div');
+    editable.contentEditable='true';
+    editable.style.cssText='position:fixed;left:335px;top:402px;width:420px;line-height:24px';
+    editable.appendChild(document.createTextNode('test'));
+    document.body.appendChild(editable);
+    const selection=document.getSelection();selection.collapse(editable.firstChild,2);
+    compose(editable,'start');check(!!(status().hidden&4),'Editable caret not protected');
+    editable.dispatchEvent(new FocusEvent('focusout',{bubbles:true}));advance(17);
+    check(!status().hidden&&!status().composing,'Focus loss left a zone');
+    const press=()=>{
+      const key=new KeyboardEvent('keydown',{bubbles:true,cancelable:true});
+      check(editable.dispatchEvent(key)&&!key.defaultPrevented,'Typing was intercepted');
+      editable.dispatchEvent(new Event('input',{bubbles:true}));advance(20);
+    };
+    press();
+    check(status().reading&&!status().composing,'Ordinary typing did not start an edit');
+    event('pointermove',406,410);advance(20);
+    check(status().reading,'Two-point jitter cancelled typing');
+    event('pointermove',818,614);advance(20);
+    check(!status().reading,'Movement did not release edit');
+    selection.collapse(editable.firstChild,3);advance(20);
+    check(!status().reading,'Delayed selection reactivated editing');
+    press();
+    for(let i=0;i<110;i++)advance(16);
+    check(status().reading&&status().hotspotX===818&&status().hotspotY===614,'Re-entry moved the pointer');
+    check(!status().chasing&&!(status().hidden&1),'Station did not clear the editor');
+    const beforeGaze=view.last.gx;
+    selection.collapse(editable.firstChild,4);press();
+    check(view.last.gx>beforeGaze,'Eyes did not follow insertion');
+    editable.dispatchEvent(new FocusEvent('focusout',{bubbles:true}));
+    event('pointermove',404,410);advance(20);
+    selection.removeAllRanges();editable.remove();
+    const idle=new Set();
+    let tugged=false;
+    for(let i=0;i<580;i++){
+      advance(40);idle.add(status().action);
+      if(status().action==='Tug' && Math.hypot(status().ballX,status().ballY)>1){
+        tugged=true;dot(status().hotspotX+status().ballX,status().hotspotY+status().ballY);
+      }
+    }
+    for(const action of ['Shuffle','Preen','Peek','Stretch','Tilt','Sleep','Tug'])check(idle.has(action),'No idle '+action+' in '+[...idle].join(','));
+    check(tugged,'No elastic ball movement');
+    event('pointermove',409,410);advance(2);action('Wake');
+
+    Sovushka.pause();
+    check(!status().visible && pad.style.cursor==='default','Pause did not restore the page');
+    Sovushka.resume();Sovushka.size(777);
+    check(status().size===320,'Size cap');
+    Sovushka.size(32);event('pointermove');advance(7);
+    check(status().size===32 && status().visible,'Resume failed');
+    await view.ready;
+    Sovushka.ballSize(19);advance(18);
+    for(const n of [32,48,64,96,137,139,160,256,320,32]){
+      Sovushka.size(n);advance(20);dot(404,420);
+      check(status().size===n && view.pixels===n,'Size synchronization');
+      check(status().ballDiameter===19&&view.effects.diameter===19,'Character resized the ball');
+      if(atlas){
+        const tier=[32,48,64,96,128,192,256,320].find(v=>v>=n*devicePixelRatio)||320;
+        check(view.loaded===tier&&view.atlas.style.backgroundImage.includes(tier+'.png'),'Wrong fallback scale');
+        const cell=view.atlas.getBoundingClientRect();
+        const width=1.5*tier-2*(tier===32?3:tier===64?8:Math.round(tier*.15)-1);
+        const height=1.5*tier-2*(tier===32?2:Math.round(tier*.112)-1);
+        check(Math.abs(cell.width-width*n/tier)<.045&&Math.abs(cell.height-height*n/tier)<.045,'Wrong atlas margins');
+      }else{
+        check(view.canvas.width>=Math.round(n*1.5*devicePixelRatio),'3D canvas is undersized');
+      }
+    }
+    for(const n of [8,25,64,19]){
+      Sovushka.ballSize(n);advance(20);dot(404,420);
+      check(status().size===32&&view.effects.marker.getBoundingClientRect().width===n,
+        'Independent ball sizing failed');
+    }
+    if (!atlas) {
+      check(view.gpu.gl.getError() === 0,'GPU error');
+      view.canvas.dispatchEvent(new Event('webglcontextlost'));
+      check(view.mode==='Atlas' && view.atlas.style.backgroundImage.includes((32*devicePixelRatio)+'.png'),'Loss did not fall back');
+    }
+    // A replacement sphere still counts as a visible toy. Its CSS hotspot
+    // stays fixed, even when the owl tries to tug or hug it.
+    Sovushka.pause();Sovushka.size(139);Sovushka.clickToMove(false);
+    Sovushka.replaceArrow(true);Sovushka.resume();
+    event('pointermove',404,420);advance(1);await view.ready;
+    advance(240);
+    let pounced=false;
+    for (const x of [535,404]){
+      advance(120);event('pointermove',x,420);advance(1);
+      for(let i=0;i<36;i++){
+        advance(40);
+        pounced ||= status().act==='Stalk';
+      }
+    }
+    check(pounced,'The CSS ball did not trigger a pounce');
+    let anchored=false;
+    for(let i=0;i<570;i++){
+      advance(40);
+      if(status().action==='Tug')anchored=true;
+      check(view.effects.marker.hidden && !status().ballX && !status().ballY &&
+        status().hotspotX===404 && status().hotspotY===420,'The CSS ball moved or was duplicated');
+    }
+    check(anchored&&status().cuddle&&!status().scheduled,'Replacement lost its toy interactions');
+    Sovushka.destroy();
+    check(pad.style.cursor==='default','Teardown left the CSS ball on the page');
+    check(!window.Sovushka && !view.host.isConnected && !frames.size && !queue.size,'Teardown failed');
+    document.getElementById('result').textContent='PASS';
+  }catch(e){document.getElementById('result').textContent='FAIL ' + e.message;}
+})();
+</script></html>

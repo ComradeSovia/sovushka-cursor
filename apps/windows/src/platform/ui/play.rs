@@ -65,7 +65,7 @@ pub(super) unsafe fn stop(h: HWND) {
         ReleaseCapture();
     }
     notify_parent(false);
-    SetDlgItemTextW(h, PLAY, w!("Play"));
+    SetDlgItemTextW(h, PLAY, w!("Test"));
     redraw(h, PLAY);
     redraw(h, PREVIEW);
 }

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "apps/browser"
 ART = ROOT / "art/runtime"
 OUT = ROOT / "web"
-DIST = ROOT / "dist"
+DIST = Path(os.environ.get("SOVUSHKA_DIST") or ROOT / "dist")
 TARGET = "wasm32-unknown-unknown"
 FILES = {
     "extension": ("manifest.json", "sovushka.js", "options.html", "options.css", "options.js",
@@ -78,7 +78,7 @@ def package():
     tmp = path.with_suffix(".part")
     with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED) as out:
         for name in members():
-            info = zipfile.ZipInfo(name, (2026, 12, 30, 0, 0, 0))
+            info = zipfile.ZipInfo(name, (2027, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.create_system = 0
             out.writestr(info, (OUT / name).read_bytes())

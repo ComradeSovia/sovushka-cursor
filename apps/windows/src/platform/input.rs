@@ -37,8 +37,8 @@ impl Monitors {
             return *d;
         }
         // SAFETY: the monitor is borrowed. The unshown per-monitor-aware
-        // sink is moved only on cache misses to get effective DPI using
-        // GetDpiForWindow. The physical pointer is never moved.
+        // sink is moved only on cache misses to get effective DPI.
+        // The physical pointer is never moved.
         unsafe {
             let monitor = MonitorFromPoint(POINT { x: p[0], y: p[1] }, MONITOR_DEFAULTTONEAREST);
             let mut info = MONITORINFOEXW::default();
@@ -61,7 +61,7 @@ impl Monitors {
                 0,
                 SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOSIZE,
             );
-            let dpi = GetDpiForWindow(self.sink).max(96);
+            let dpi = compat::api().dpi(self.sink).max(96);
             let hz = if mode.dmDisplayFrequency >= 24 {
                 mode.dmDisplayFrequency
             } else {

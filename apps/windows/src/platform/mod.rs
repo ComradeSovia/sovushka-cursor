@@ -6,6 +6,7 @@
 mod arrow;
 mod bench;
 mod check;
+mod compat;
 mod focus;
 mod input;
 mod surface;
@@ -22,7 +23,7 @@ use windows_sys::{
         Foundation::*,
         Graphics::Gdi::*,
         System::{LibraryLoader::GetModuleHandleW, Threading::*},
-        UI::{HiDpi::*, WindowsAndMessaging::*},
+        UI::WindowsAndMessaging::*,
     },
 };
 

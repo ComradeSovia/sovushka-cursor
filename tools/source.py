@@ -1,12 +1,41 @@
 """Pack exactly the files listed in the repository's root .gitignore."""
 
+import os
+import re
 from pathlib import Path, PurePosixPath
 from tempfile import NamedTemporaryFile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "sovushka-cursor/"
-OUTPUT = ROOT / "dist/Sovushka-source.zip"
+OUTPUT = Path(os.environ.get("SOVUSHKA_DIST") or ROOT / "dist") / "Sovushka-source.zip"
+
+_PRIVATE = {".tripo", ".aws", ".ssh", ".codex", ".git", "work", "dist", "target",
+            "node_modules", "__pycache__", "credentials", "id_rsa", "id_ed25519"}
+_LOCAL = {".key", ".pfx", ".p12", ".pem", ".mobileprovision", ".log", ".sqlite", ".db",
+          ".wav", ".mp3", ".aac", ".flac", ".m4a", ".mp4", ".mov", ".zip"}
+_CREDENTIAL = re.compile(
+    rb"(?:gh[pousr]_[A-Za-z0-9_]{25,}|github_pat_[A-Za-z0-9_]{28,}|(?:AKIA|ASIA)[A-Z0-9]{16}"
+    rb"|sk[-_](?:live[_-]|proj-)?[a-zA-Z0-9_-]{20,}|xox[bpaors]-[0-9a-zA-Z-]{15,}"
+    rb"|-----BEGIN (?:OPENSSH |EC |DSA |RSA |ENCRYPTED )?PRIVATE KEY-----\s+[a-zA-Z0-9/+]{36,})"
+)
+
+
+def public_bytes(name):
+    """Block common mistakes, in addition to the explicit path allowlist."""
+    path = PurePosixPath(name.casefold())
+    if (_PRIVATE.intersection(path.parts) or path.suffix in _LOCAL or
+            any(part.startswith((".env", "._")) for part in path.parts)):
+        raise ValueError(f"Local-only file in source list: {name}")
+    data = (ROOT / name).read_bytes()
+    for location in (ROOT, Path.home()):
+        if len(location.parts) > 1:
+            for encoding in ("utf-8", "utf-16le"):
+                if str(location).encode(encoding) in data:
+                    raise ValueError(f"Build path in source file: {name}")
+    if _CREDENTIAL.search(data):
+        raise ValueError(f"Possible credential in source file: {name}")
+    return data
 
 
 def members():
@@ -40,7 +69,7 @@ def members():
 
 def package():
     files = members()
-    OUTPUT.parent.mkdir(exist_ok=True)
+    OUTPUT.parent.mkdir(exist_ok=True, parents=True)
     with NamedTemporaryFile(dir=OUTPUT.parent, suffix=".part", delete=False) as tmp:
         path = Path(tmp.name)
     try:
@@ -50,7 +79,7 @@ def package():
                 item.create_system = 3
                 item.external_attr = (0o100755 if name.endswith(".sh") else 0o100644) << 16
                 item.compress_type = ZIP_DEFLATED
-                archive.writestr(item, (ROOT / name).read_bytes())
+                archive.writestr(item, public_bytes(name))
         with ZipFile(path) as archive:
             if archive.testzip() or archive.namelist() != [PREFIX + name for name in files]:
                 raise ValueError("Invalid source archive")

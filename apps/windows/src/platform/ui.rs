@@ -20,6 +20,7 @@ mod controls;
 mod play;
 #[cfg(test)]
 mod replay;
+mod system;
 use controls::*;
 
 const TRAY: u32 = WM_APP + 47;
@@ -27,8 +28,8 @@ const SHOW_SETTINGS: usize = 501;
 const TOGGLE: usize = 502;
 const EXIT: usize = 503;
 const TBM_GET_POSITION: u32 = WM_USER;
-const WIN_STYLE: u32 = WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN;
-const EX: u32 = WS_EX_CONTROLPARENT;
+const WIN_STYLE: u32 = WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN;
+const EX: u32 = WS_EX_CONTROLPARENT | WS_EX_TOOLWINDOW;
 
 const PREVIEW: i32 = 100;
 const ARROW_OPTION: i32 = 115;
@@ -98,8 +99,8 @@ const ITEMS: &[Item] = &[
         "Sovushka character and ball preview",
         [0, 0, SIDEBAR, 514],
     ),
-    (PLAY, Restore, "Play", [15, 523, 66, 32]),
-    (NEXT_ACT, Restore, "Next act", [85, 523, 93, 32]),
+    (PLAY, Restore, "Test", [15, 523, 66, 32]),
+    (NEXT_ACT, Restore, "Next pose", [85, 523, 93, 32]),
     (SPEED, Restore, "0.5×", [182, 523, 67, 32]),
     (101, Heading, "Settings", [298, 18, 184, 38]),
     (RESET, Restore, "Restore defaults", [503, 22, 157, 32]),
@@ -310,13 +311,18 @@ fn save(options: Options) -> std::io::Result<()> {
 // SAFETY: all functions below run exclusively on the Shell thread, with
 // controls created by that thread. No mutable borrow spans a SendMessage.
 unsafe fn notify(window: HWND, action: u32) -> bool {
+    let own = if action == NIM_DELETE {
+        null_mut()
+    } else {
+        system::tray_icon()
+    };
     let mut icon = NOTIFYICONDATAW {
         cbSize: size_of::<NOTIFYICONDATAW>() as u32,
         hWnd: window,
         uID: 1,
         uFlags: NIF_ICON | NIF_TIP | NIF_MESSAGE,
         uCallbackMessage: TRAY,
-        hIcon: LoadIconW(instance(), 101usize as *const u16),
+        hIcon: own,
         ..Default::default()
     };
     if icon.hIcon.is_null() {
@@ -330,7 +336,11 @@ unsafe fn notify(window: HWND, action: u32) -> bool {
     for (out, ch) in icon.szTip.iter_mut().zip(tip.encode_utf16()) {
         *out = ch;
     }
-    Shell_NotifyIconW(action, &icon) != 0
+    let success = Shell_NotifyIconW(action, &icon) != 0;
+    if !own.is_null() {
+        DestroyIcon(own);
+    }
+    success
 }
 unsafe fn popup(window: HWND) {
     let Ok([x, y]) = input::position() else {
@@ -352,6 +362,7 @@ unsafe fn popup(window: HWND) {
             w!("Pause")
         },
     );
+    system::append(menu);
     AppendMenuW(menu, MF_SEPARATOR, 0, null());
     AppendMenuW(menu, MF_STRING, EXIT, w!("Quit"));
     SetForegroundWindow(window);
@@ -368,6 +379,7 @@ unsafe fn popup(window: HWND) {
     PostMessageW(window, WM_NULL, 0, 0);
     match command {
         SHOW_SETTINGS => show(window),
+        system::LOGIN | system::CHECK | system::REMIND => system::command(window, command),
         TOGGLE => {
             play::stop(window);
             state = STATE.get();
@@ -404,9 +416,7 @@ unsafe fn layout(window: HWND, dpi: u32, anchor: Option<Point>) {
         return;
     }
     let dpi = dpi.clamp(96, 480);
-    let mut client = RECT::default();
-    AdjustWindowRectExForDpi(&mut client, WIN_STYLE, 0, EX, dpi);
-    let frame = [client.right - client.left, client.bottom - client.top];
+    let frame = compat::api().frame(WIN_STYLE, EX, dpi);
     let mut info = MONITORINFO {
         cbSize: size_of::<MONITORINFO>() as u32,
         ..Default::default()
@@ -522,13 +532,32 @@ unsafe fn layout(window: HWND, dpi: u32, anchor: Option<Point>) {
 unsafe extern "system" fn dialog(window: HWND, message: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     let state = STATE.get();
     if state.restart != 0 && message == state.restart && !state.test {
-        notify(window, NIM_ADD);
+        if notify(window, NIM_ADD) {
+            KillTimer(window, system::RETRY_ICON);
+        } else {
+            SetTimer(window, system::RETRY_ICON, 3000, None);
+        }
         return 0;
     }
     match message {
+        WM_TIMER if !state.test && w == system::POLL => {
+            system::poll(window);
+            0
+        }
+        WM_TIMER if !state.test && w == system::RECHECK => {
+            system::schedule(window);
+            0
+        }
+        WM_TIMER if !state.test && w == system::RETRY_ICON => {
+            if notify(window, NIM_ADD) || notify(window, NIM_MODIFY) {
+                KillTimer(window, system::RETRY_ICON);
+            }
+            0
+        }
         TRAY => {
             match l as u32 {
                 WM_LBUTTONUP => show(window),
+                NIN_BALLOONUSERCLICK => system::review(window),
                 WM_RBUTTONUP | WM_CONTEXTMENU => popup(window),
                 _ => {}
             }
@@ -575,13 +604,16 @@ unsafe extern "system" fn dialog(window: HWND, message: u32, w: WPARAM, l: LPARA
         }
         WM_THEMECHANGED | WM_SYSCOLORCHANGE | WM_SETTINGCHANGE if state.layout_dpi > 0 => {
             art::theme(window, art::Palette::system());
+            if !state.test {
+                notify(window, NIM_MODIFY);
+            }
             if message == WM_SETTINGCHANGE && w == SPI_SETWORKAREA as usize {
-                layout(window, GetDpiForWindow(window), None);
+                layout(window, compat::api().dpi(window), None);
             }
             0
         }
         WM_DISPLAYCHANGE if state.layout_dpi > 0 => {
-            layout(window, GetDpiForWindow(window), None);
+            layout(window, compat::api().dpi(window), None);
             0
         }
         WM_ACTIVATEAPP if w == 0 => {
@@ -589,8 +621,8 @@ unsafe extern "system" fn dialog(window: HWND, message: u32, w: WPARAM, l: LPARA
             DefWindowProcW(window, message, w, l)
         }
         WM_SIZE if w == SIZE_MINIMIZED as usize => {
-            play::stop(window);
-            DefWindowProcW(window, message, w, l)
+            dismiss(window, true);
+            0
         }
         WM_MOUSEWHEEL | WM_MOUSEHWHEEL
             if state.playing && play::wheel(GetDlgItem(window, PREVIEW), w, l) =>
@@ -712,10 +744,14 @@ impl Panel {
                 }
             }
             art::theme(h, art::Palette::system());
-            layout(h, GetDpiForWindow(h).max(96), None);
+            layout(h, compat::api().dpi(h).max(96), None);
             set_controls(h, options);
-            if !test && !notify(h, NIM_ADD) {
-                return Err(failed("Adding notification icon"));
+            if !test {
+                // At sign-in Explorer may still be starting.
+                if !notify(h, NIM_ADD) && SetTimer(h, system::RETRY_ICON, 3000, None) == 0 {
+                    return Err(failed("Adding notification icon"));
+                }
+                system::schedule(h);
             }
             Ok(panel)
         }
@@ -1273,6 +1309,9 @@ mod tests {
                 GetCurrentThreadId()
             );
             assert_eq!(IsWindowVisible(window), 0);
+            let style = GetWindowLongW(window, GWL_EXSTYLE) as u32;
+            assert_ne!(style & WS_EX_TOOLWINDOW, 0);
+            assert_eq!(style & WS_EX_APPWINDOW, 0);
             let mut result = 0;
             assert_ne!(
                 SendMessageTimeoutW(window, WM_NULL, 0, 0, SMTO_ABORTIFHUNG, 3000, &mut result),

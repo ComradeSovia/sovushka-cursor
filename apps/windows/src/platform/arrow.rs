@@ -391,7 +391,7 @@ impl Lease {
     }
     pub fn start(points: u16) -> Result<Self, String> {
         // SAFETY: the base cursor belongs to the system DPI, not a window.
-        let dpi = unsafe { GetDpiForSystem() }.clamp(96, 480);
+        let dpi = compat::system_dpi().clamp(96, 480);
         let d = (u32::from(points) * dpi + 48) / 96;
         let lease = Self::prepare(d.min(256))?;
         // Never keep a replacement unless an actual round trip succeeds

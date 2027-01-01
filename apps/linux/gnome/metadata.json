@@ -1,0 +1,8 @@
+{
+  "uuid": "sovushka@sovia.work",
+  "name": "Sovushka Follow",
+  "description": "Let Sovushka Cursor follow your pointer on GNOME Wayland. Start or pause in the app. No clicks, typing or screen contents are collected.",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "version": 1,
+  "session-modes": ["user"]
+}

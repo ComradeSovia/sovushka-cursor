@@ -1,0 +1,20 @@
+# Offline packaging of the prebuilt Linux payload from tools/linux/distribute.py.
+pkgname=sovushka-cursor
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Animated mouse pointer companion'
+arch=('x86_64')
+url='https://github.com/ComradeSovia/sovushka-cursor'
+license=('MIT' 'CC-BY-4.0')
+depends=('glibc>=@GLIBC@' 'libgcc_s.so=1-64' 'libstdc++.so=6-64' 'qt6-base>=6.4'
+         'libx11' 'libxext' 'libxi' 'libxrender' 'wayland' 'hicolor-icon-theme')
+optdepends=('gnome-shell: optional pointer follow on GNOME Wayland'
+            'kwin: optional pointer follow on KDE Wayland'
+            'qt6-wayland: Wayland platform plugin with Qt versions before 6.10')
+options=('!strip' '!debug' '!lto')
+source=('sovushka-files.tar.gz')
+sha256sums=('@SHA256@')
+
+package() {
+    cp -a "$srcdir/usr" "$pkgdir/"
+}

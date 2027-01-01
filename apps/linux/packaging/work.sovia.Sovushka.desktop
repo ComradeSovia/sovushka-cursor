@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Sovushka Cursor
+GenericName=Mouse Pointer Utility
+Comment=Customize mouse pointer animations and desktop follow
+Icon=work.sovia.Sovushka
+Exec=sovushka --desktop
+TryExec=sovushka
+Terminal=false
+StartupWMClass=Sovushka
+Categories=Utility;
+Keywords=mouse;cursor;pointer;follow;owl;

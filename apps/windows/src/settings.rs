@@ -117,6 +117,10 @@ impl Scene {
     /// scene space and the actual monitor DPI. Caption text is native GDI.
     pub fn draw(&mut self, dst: &mut [u32], width: usize, dpi: u32, options: Options) -> u32 {
         self.snowfield(dst, width);
+        Self::draw_pointer(dst, width, dpi, options)
+    }
+    /// Draw on a caller-provided background, including system theme colors.
+    pub fn draw_pointer(dst: &mut [u32], width: usize, dpi: u32, options: Options) -> u32 {
         let opts = options.normalized();
         let zoom = width as f32 / SIDEBAR as f32;
         let native = dpi as f32 / 96. / zoom;
@@ -126,7 +130,7 @@ impl Scene {
         let ratio = native.min(224. / height).min(212. / room);
         let p = height * ratio;
         let d = diameter * ratio;
-        let foot = 408.2 - (139. - p) * 0.20;
+        let foot = 284. + 0.44 * p;
         let x = 132. - if opts.ball { 0.135 * p + d * 0.16 } else { 0. };
         sprite(dst, width, OWL, 768, [x, foot - 0.439 * p, 1.5 * p], zoom);
         if opts.ball {

@@ -8,7 +8,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 WIN = ROOT / "apps/windows"
-DIST = ROOT / "dist"
+DIST = Path(os.environ.get("SOVUSHKA_DIST") or ROOT / "dist")
 NAME = "Sovushka-Windows-x64"
 LAB = "Sovushka-Windows-x64-Cursor-Lab"
 
@@ -65,16 +65,21 @@ def inspect(binary, lab=False):
     for symbol in (
         "UpdateLayeredWindow", "SetWindowPos", "RegisterRawInputDevices", "GetRawInputData",
         "Shell_NotifyIconW", "SetWaitableTimer", "WTSRegisterSessionNotification",
+        "WinHttpSendRequest", "WinHttpQueryHeaders", "WinHttpReceiveResponse",
     ):
         assert symbol in names, symbol
     for symbol in (
+        # Early Windows 10 cannot resolve these imports at startup.
+        "GetDpiForWindow", "AdjustWindowRectExForDpi", "GetDpiForSystem",
         "SetCursorPos", "ShowCursor", "SetCursor",
         "SetWindowsHookExW", "SendInput", "GetAsyncKeyState", "timeBeginPeriod",
         "RegSetValueExW", "RegSetKeyValueW",
+        "WinHttpReadData", "URLDownloadToFileW", "URLDownloadToFileA",
     ):
         if symbol in names:
             raise ValueError(f"Unexpected desktop API: {symbol}")
-    assert b"PerMonitorV2" in binary
+    assert b"PerMonitorV2, PerMonitor" in binary
+    assert b"{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" in binary
     assert "Copyright (c) 2026 Comrade Sovia".encode("utf-16le") in binary
     assert b"asInvoker" in binary
     assert b"uiAccess=\"false\"" in binary
@@ -85,7 +90,7 @@ def zipped(path, contents):
     part = path.with_suffix(".part")
     with zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED, compresslevel=8) as archive:
         for name, data in sorted(contents.items()):
-            item = zipfile.ZipInfo(name, (2026, 12, 30, 0, 0, 0))
+            item = zipfile.ZipInfo(name, (2027, 1, 1, 0, 0, 0))
             item.create_system = 0
             item.compress_type = zipfile.ZIP_DEFLATED
             archive.writestr(item, data)
@@ -109,7 +114,7 @@ def contents(binary, lab):
         "Sovushka.exe": binary,
         "LICENSE": (ROOT / "LICENSE").read_bytes(),
         "MODEL-LICENSE.md": (ROOT / "art/LICENSE.md").read_bytes(),
-        "README.md": b"I hope this little owl will always keep you company, too.\n",
+        "README.md": (WIN / "WINDOWS.md").read_bytes(),
         "SHA256.txt": f"{digest}  Sovushka.exe\r\n".encode(),
     }
     if lab:
@@ -145,7 +150,7 @@ def verify(path, lab=False):
 def package(exe, lab=False):
     binary = exe.read_bytes()
     members = contents(binary, lab)
-    DIST.mkdir(exist_ok=True)
+    DIST.mkdir(exist_ok=True, parents=True)
     path = DIST / ((LAB if lab else NAME) + ".zip")
     zipped(path, members)
     verify(path, lab)

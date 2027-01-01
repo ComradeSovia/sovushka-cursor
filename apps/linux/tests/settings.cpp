@@ -1,0 +1,90 @@
+// Isolated UI round trip. No desktop overlay or writes to user preferences.
+#include "settings.h"
+#include <QApplication>
+#include <QFile>
+#include <QDir>
+#include <QTemporaryDir>
+#include <cassert>
+#include <cstdio>
+
+int main(int argc, char **argv) {
+    QTemporaryDir directory;
+    assert(directory.isValid());
+    qputenv("XDG_CONFIG_HOME", directory.path().toUtf8());
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QApplication app(argc, argv);
+    app.setQuitOnLastWindowClosed(false);
+    qunsetenv("XDG_SESSION_DESKTOP");
+    const auto login = DesktopServices::loginPath();
+    assert(login.startsWith(directory.path() + "/"));
+    assert(!DesktopServices::atLogin());
+    assert(DesktopServices::setLogin(true));
+    assert(DesktopServices::atLogin());
+    assert(DesktopServices::setLogin(false));
+    assert(!QFile::exists(login));
+    assert(DesktopServices::entry("relative").isEmpty());
+    assert(DesktopServices::entry("/home/test/new\nline").isEmpty());
+    assert(DesktopServices::entry("/home/test/50% Owl")
+               .endsWith("Exec=/usr/bin/env \"/home/test/50%% Owl\" --login\n"));
+    assert(DesktopServices::entry("/usr/bin/sovushka").endsWith("Exec=\"/usr/bin/sovushka\" --login\n"));
+    QFile other(login);
+    assert(other.open(QIODevice::WriteOnly));
+    other.write("[Desktop Entry]\nExec=another-app\n");
+    other.close();
+    assert(!DesktopServices::setLogin(false));
+    assert(!DesktopServices::setLogin(true));
+    assert(other.exists() && other.remove());
+    QString version;
+    const QByteArray release = "https://github.com/ComradeSovia/sovushka-cursor/releases/tag/v";
+    assert(DesktopServices::release(release + "0.9.0", version) == 0 && version == "0.9.0");
+    assert(DesktopServices::release(release + "0.10.0", version) == 0 && version == "0.10.0");
+    assert(DesktopServices::release(release + "0.11.0", version) == 1 && version == "0.11.0");
+    assert(DesktopServices::release(release + "1.2.3", version) == 1 && version == "1.2.3");
+    assert(DesktopServices::release(release + "1.2.3?token", version) < 0);
+    puts("PASS: login entry round trip, safe paths, update version validation.");
+    for (const auto *name : {"X11", "KDE", "ubuntu:GNOME"}) {
+        qputenv("XDG_CURRENT_DESKTOP", name);
+        const bool wayland = QByteArray(name) != "X11";
+        assert(gnomeSession() == (QByteArray(name) == "ubuntu:GNOME"));
+        Settings panel(wayland);
+        panel.show();
+        auto *options = panel.findChild<QPushButton *>("options");
+        assert(options && options->menu());
+        auto actions = options->menu()->actions();
+        assert(actions.size() == 4 && !actions[0]->isChecked() && !actions[3]->isChecked());
+        actions[0]->trigger();
+        assert(DesktopServices::atLogin());
+        actions[0]->trigger();
+        assert(!DesktopServices::atLogin());
+        auto *play = panel.findChild<QPushButton *>("fullPreview");
+        auto *small = panel.findChild<QPushButton *>("compactPreview");
+        auto *follow = panel.findChild<QPushButton *>("primary");
+        assert(play && small && follow);
+        for (int i = 0; i < 2; ++i) {
+            panel.resize(i ? QSize(608, 342) : QSize(858, 596));
+            QApplication::processEvents();
+            assert(play->isVisible() != small->isVisible());
+            assert(follow->isVisible() && panel.rect().contains(follow->geometry()));
+            assert(small->isVisible() == bool(i));
+            (i ? small : play)->click();
+            QApplication::processEvents();
+            assert(!panel.isVisible());
+            QWidget *field = nullptr;
+            for (auto *w : QApplication::topLevelWidgets()) {
+                if (w->isFullScreen() && w->isVisible())
+                    field = w;
+            }
+            assert(field);
+            panel.showSettings();
+            assert(!panel.isVisible());
+            field->close();
+            QApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+            QApplication::processEvents();
+            assert(panel.isVisible());
+        }
+    }
+    qputenv("XDG_CURRENT_DESKTOP", "");
+    qputenv("XDG_SESSION_DESKTOP", "gnome-classic");
+    assert(gnomeSession());
+    puts("PASS: Settings returns from mouse preview twice on X11, KDE and GNOME.");
+}

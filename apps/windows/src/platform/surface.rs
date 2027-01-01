@@ -227,6 +227,9 @@ pub(super) struct Desktop {
 
 impl Desktop {
     pub fn exclude_from_capture(&self, exclude: bool) -> bool {
+        if !compat::api().capture_exclusion() {
+            return !exclude;
+        }
         let affinity = if exclude {
             WDA_EXCLUDEFROMCAPTURE
         } else {

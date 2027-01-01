@@ -3,8 +3,6 @@
 // The window has a normal key loop. Passive desktop panels never receive focus.
 #import <AppKit/AppKit.h>
 
-#import "airmail.h"
-
 #import "scene.h"
 
 typedef NS_ENUM(NSInteger, OwlPreference) {
@@ -30,9 +28,7 @@ typedef NS_ENUM(NSInteger, OwlPreference) {
 @end
 @implementation OwlForm
 - (void)drawRect:(NSRect)dirty {
-    NSString *match = [self.effectiveAppearance
-        bestMatchFromAppearancesWithNames:@[ NSAppearanceNameAqua, NSAppearanceNameDarkAqua ]];
-    [inkColor([match isEqualToString:NSAppearanceNameDarkAqua] ? 0x242931 : 0xfbfaf7) setFill];
+    [NSColor.windowBackgroundColor setFill];
     NSRectFill(self.bounds);
 }
 - (BOOL)isFlipped {
@@ -150,7 +146,6 @@ typedef NS_ENUM(NSInteger, OwlPreference) {
     slider.frame = NSMakeRect(-1, y + 30, 362, 22);
     slider.continuous = YES;
     slider.tag = tag;
-    slider.trackFillColor = inkColor(0xd75748);
     [slider setAccessibilityLabel:title];
     [body addSubview:slider];
     return slider;
@@ -166,12 +161,13 @@ typedef NS_ENUM(NSInteger, OwlPreference) {
     _window = [[OwlWindow alloc]
         initWithContentRect:NSMakeRect(0, 0, 690, 580)
                   styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
-                            NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskFullSizeContentView
+                            NSWindowStyleMaskFullSizeContentView
                     backing:NSBackingStoreBuffered
                       defer:NO];
     _window.delegate = self;
     _window.acceptsMouseMovedEvents = YES;
     _window.releasedWhenClosed = NO;
+    _window.excludedFromWindowsMenu = YES;
     _window.title = @"Settings";
     _window.titlebarAppearsTransparent = YES;
     _window.titleVisibility = NSWindowTitleHidden;

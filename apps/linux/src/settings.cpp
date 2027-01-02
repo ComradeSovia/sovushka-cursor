@@ -6,7 +6,7 @@
 #include <QScrollArea>
 #include <QSlider>
 #include <QVBoxLayout>
-
+#include <cstdlib>
 namespace {
 const char theme[] = R"(
 QWidget#settings, QWidget#form, QScrollArea { background: palette(window); color: palette(window-text); }
@@ -376,10 +376,15 @@ void Settings::explain(const QString &message) {
     else if (gnome)
         notice->setText("GNOME Wayland · Enable Sovushka Follow in Extensions first. "
                         "It reads pointer position only while following.");
+    else if (std::getenv("HYPRLAND_INSTANCE_SIGNATURE"))
+        notice->setText("Hyprland · Follow reads pointer position through Hyprland's control socket "
+                        "while following. Nothing is installed in your session. "
+                        "You can test effects in the preview.");
     else
         notice->setText("Wayland · On KDE, Follow reads pointer position through a temporary KWin script. "
                         "Pause removes it. You can test effects in the preview.");
 }
+
 void Settings::stop(QString reason) {
     ++session;
     animation.stop();

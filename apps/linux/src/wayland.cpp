@@ -14,6 +14,11 @@
 #include <unistd.h>
 #include <vector>
 #include <wayland-client.h>
+#include "hyprland.h"
+#include "pointer.h"
+#include <algorithm>
+#include <cstdlib>
+#include <memory>
 
 namespace {
 class WaylandDesktop final : public Desktop {
@@ -44,7 +49,7 @@ class WaylandDesktop final : public Desktop {
     std::vector<std::unique_ptr<Output>> outputs;
     std::set<wl_buffer *> inFlight;
     std::unique_ptr<QSocketNotifier> reader, writer;
-    std::unique_ptr<KWinPointer> pointer;
+    std::unique_ptr<PointerSource> pointer;
     Input input;
     Failure fail;
     bool stopped = false;
@@ -261,7 +266,10 @@ public:
         });
         QObject::connect(writer.get(), &QSocketNotifier::activated, writer.get(), [this] { flush(); });
         flush();
-        pointer = std::make_unique<KWinPointer>();
+        if (std::getenv("HYPRLAND_INSTANCE_SIGNATURE"))
+            pointer = std::make_unique<HyprlandPointer>();
+        else
+            pointer = std::make_unique<KWinPointer>();
         return pointer->start(
             [this](QPoint p) {
                 if (stopped)

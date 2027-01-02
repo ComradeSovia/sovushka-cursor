@@ -4,10 +4,10 @@ Choose **one** package for your x86-64 computer. These packages are unsigned. Th
 
 | System | Package | Install from the download folder |
 | --- | --- | --- |
-| Debian 12 or 13, Ubuntu 24.04 or 26.04 LTS and compatible derivatives such as Linux Mint 22 | DEB | `sudo apt install ./sovushka-cursor_0.11.0-1_amd64.deb` |
-| Fedora Workstation or KDE | RPM | `sudo dnf install ./sovushka-cursor-0.11.0-1.x86_64.rpm` |
-| openSUSE Tumbleweed | RPM | `sudo zypper install ./sovushka-cursor-0.11.0-1.x86_64.rpm` |
-| Arch Linux and compatible rolling distributions with current libraries | Pacman | `sudo pacman -U ./sovushka-cursor-0.11.0-1-x86_64.pkg.tar.zst` |
+| Debian 12 or 13, Ubuntu 24.04 or 26.04 LTS and compatible derivatives such as Linux Mint 22 | DEB | `sudo apt install ./sovushka-cursor_0.11.1-1_amd64.deb` |
+| Fedora Workstation or KDE | RPM | `sudo dnf install ./sovushka-cursor-0.11.1-1.x86_64.rpm` |
+| openSUSE Tumbleweed | RPM | `sudo zypper install ./sovushka-cursor-0.11.1-1.x86_64.rpm` |
+| Arch Linux and compatible rolling distributions with current libraries | Pacman | `sudo pacman -U ./sovushka-cursor-0.11.1-1-x86_64.pkg.tar.zst` |
 | SteamOS or a compatible desktop without administrator access | Portable archive | Extract `Sovushka-SteamOS-x86_64.tar.gz` and run `bash Install.sh` in that directory. |
 
 For a managed or immutable installation, use the portable archive if your desktop already has the required libraries. Keep the system's normal package verification policy. For local builds you can compare all files with the supplied SHA-256 list before installing.
@@ -26,7 +26,7 @@ Open **Sovushka Cursor** from the app menu. Move inside the preview, enable **Sh
 
 **Full-screen preview** lets you try movement, clicks, dragging and scrolling with your configured pointer size. Press **Escape** or select **Close preview** to return. See [SteamOS and controls](STEAMOS.md) for Desktop Mode setup.
 
-Seeing a message about KWin on Hyprland? The original 0.11.0 download supports preview only on Hyprland. Quit that copy before running a build with Hyprland support.
+Seeing a message about KWin on Hyprland? Quit the previous copy, install 0.11.1 or later and reopen Sovushka.
 
 ## Check or remove
 

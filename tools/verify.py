@@ -20,7 +20,7 @@ ASSETS = ART / "assets"
 DIST = Path(os.environ.get("SOVUSHKA_DIST") or "dist")
 RIG = Path("art/rigged")
 SIZES = (32, 48, 64, 96, 128, 192, 256, 320)
-VERSION = "0.11.0"
+VERSION = "0.11.1"
 AUTHORING = (RIG / "rig.json").is_file()
 META = json.loads(((RIG / "rig.json") if AUTHORING else (ART / "model.json")).read_text())
 NAMES = [a[0] for a in META["tracks"]]
@@ -488,7 +488,7 @@ def package():
     contents = app / "Contents"
     plist = plistlib.loads((contents / "Info.plist").read_bytes())
     assert plist["LSUIElement"] and plist["CFBundleShortVersionString"] == VERSION
-    assert plist["CFBundleVersion"] == "29"
+    assert plist["CFBundleVersion"] == "30"
     assert plist["LSMinimumSystemVersion"] == "12.0"
     for arch in ("arm64", "x86_64"):
         subprocess.run(["lipo", str(contents / "MacOS/sovushka"), "-verify_arch", arch], check=True)

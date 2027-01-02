@@ -10,13 +10,13 @@ Pick your system on the [download page](https://github.com/ComradeSovia/sovushka
 | SteamOS | In Desktop Mode, extract the archive. Open that folder in Konsole and run `bash Install.sh`. [SteamOS help](../apps/linux/STEAMOS.md) |
 | Chrome or Edge | Extract the ZIP to a folder you can keep. Open **Extensions → Manage extensions**, turn on **Developer mode**, then **Load unpacked**. Select the folder containing `manifest.json`. Refresh an ordinary web page. |
 
-The Mac app is ad hoc signed and has no Apple notarization. The installers and Linux packages are unsigned. Your system may warn or block installation. Keep your system protections enabled. [File checksums](https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/SHA256SUMS.txt)
+The Mac app is ad hoc signed and has no Apple notarization. The installers and Linux packages are unsigned. Your system may warn or block installation. Keep your system protections enabled. [File checksums](https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/SHA256SUMS.txt)
 
 ## Portable downloads
 
-- [Mac ZIP](https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/Sovushka-macOS.zip) · Extract and move `Sovushka.app` to Applications.
-- [Windows ZIP](https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/Sovushka-Windows-x64.zip) · Choose **Extract All** and open `Sovushka.exe`. Keep the whole folder together.
-- [Linux archive](https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/Sovushka-SteamOS-x86_64.tar.gz) · Extract and run `./Sovushka` on a [compatible desktop](../apps/linux/STEAMOS.md#compatibility-and-checks).
+- [Mac ZIP](https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/Sovushka-macOS.zip) · Extract and move `Sovushka.app` to Applications.
+- [Windows ZIP](https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/Sovushka-Windows-x64.zip) · Choose **Extract All** and open `Sovushka.exe`. Keep the whole folder together.
+- [Linux archive](https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/Sovushka-SteamOS-x86_64.tar.gz) · Extract and run `./Sovushka` on a [compatible desktop](../apps/linux/STEAMOS.md#compatibility-and-checks).
 
 ## Everyday use
 
@@ -26,7 +26,7 @@ Login startup is off by default. Choose **Open at Login** on Mac, **Start at sig
 
 ## Updates
 
-Coming from 0.10.0? Install 0.11.0 manually once. For later versions, choose **Check for Updates** from the owl menu or Linux **Options**. Optional daily reminders are off by default. **Later** skips the download.
+On 0.10.0 or earlier, install the latest version manually. On 0.11.0 or later, choose **Check for Updates** from the owl menu or Linux **Options**. Optional daily reminders are off by default. **Later** skips the download.
 
 **Update Now** verifies the signed release list, downloads your installer, then checks its size and SHA-256. If a check fails, the update stops. The signature covers the update list and is separate from system publisher signing.
 

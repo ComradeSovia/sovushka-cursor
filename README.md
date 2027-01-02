@@ -1,36 +1,36 @@
 <p align="center">
-  <img src="media/sovushka.gif" width="864" alt="Sovushka Cursor 0.11.0. A little owl chases her red ball across the snow, kicks it and winks."><br>
+  <img src="media/sovushka.gif" width="864" alt="Sovushka Cursor 0.11.1. A little owl chases her red ball across the snow, kicks it and winks."><br>
   <em>I hope this little owl will always keep you company, too.</em><br>
-  <sub>Comrade Sovia &nbsp;·&nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/releases">Releases · v0.11.0</a></sub>
+  <sub>Comrade Sovia &nbsp;·&nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/releases">Releases · v0.11.1</a></sub>
 </p>
 
 <table align="center">
   <thead><tr><th>Download</th><th>Get started</th></tr></thead>
   <tbody>
     <tr>
-      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/Sovushka-macOS.pkg"><strong>Mac</strong></a><br><sub>macOS&nbsp;12+</sub></td>
+      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/Sovushka-macOS.pkg"><strong>Mac</strong></a><br><sub>macOS&nbsp;12+</sub></td>
       <td>Install, then open <strong>Sovushka</strong> from Applications.</td>
     </tr>
     <tr>
-      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/Sovushka-Setup-x64.exe"><strong>Windows</strong></a><br><sub>10 / 11 · x64</sub></td>
+      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/Sovushka-Setup-x64.exe"><strong>Windows</strong></a><br><sub>10 / 11 · x64</sub></td>
       <td>Run <strong>Setup</strong>, then find the owl in the system tray.</td>
     </tr>
     <tr>
       <td><strong>Linux</strong><br><sub>x86-64</sub></td>
-      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/sovushka-cursor_0.11.0-1_amd64.deb">Ubuntu / Debian / Mint</a> &nbsp;·&nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/sovushka-cursor-0.11.0-1.x86_64.rpm">Fedora / openSUSE</a> &nbsp;·&nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/sovushka-cursor-0.11.0-1-x86_64.pkg.tar.zst">Arch</a></td>
+      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/sovushka-cursor_0.11.1-1_amd64.deb">Ubuntu / Debian / Mint</a> &nbsp;·&nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/sovushka-cursor-0.11.1-1.x86_64.rpm">Fedora / openSUSE</a> &nbsp;·&nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/sovushka-cursor-0.11.1-1-x86_64.pkg.tar.zst">Arch</a></td>
     </tr>
     <tr>
-      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/Sovushka-SteamOS-x86_64.tar.gz"><strong>SteamOS</strong></a><br><sub>Desktop&nbsp;Mode</sub></td>
+      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/Sovushka-SteamOS-x86_64.tar.gz"><strong>SteamOS</strong></a><br><sub>Desktop&nbsp;Mode</sub></td>
       <td>Unpack the archive. Run <code>bash Install.sh</code> inside the folder.</td>
     </tr>
     <tr>
-      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/Sovushka-browser.zip"><strong>Extension</strong></a><br><sub>Chrome&nbsp;/&nbsp;Edge</sub></td>
+      <td><a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/Sovushka-browser.zip"><strong>Extension</strong></a><br><sub>Chrome&nbsp;/&nbsp;Edge</sub></td>
       <td>Unzip. In <strong>Extensions</strong>, enable <strong>Developer mode</strong> and choose <strong>Load unpacked</strong>.</td>
     </tr>
   </tbody>
 </table>
 
-<p align="center"><sub><a href="docs/guide.md">Install help</a> &nbsp;·&nbsp; <a href="docs/guide.md#portable-downloads">Portable versions</a> &nbsp;·&nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/SHA256SUMS.txt">SHA-256</a></sub></p>
+<p align="center"><sub><a href="docs/guide.md">Install help</a> &nbsp;·&nbsp; <a href="docs/guide.md#portable-downloads">Portable versions</a> &nbsp;·&nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/SHA256SUMS.txt">SHA-256</a></sub></p>
 
 <p align="center">
   <a href="https://github.com/ComradeSovia/sovushka-cursor/releases"><picture>

@@ -40,6 +40,7 @@ int main(int argc, char **argv) {
     assert(other.exists() && other.remove());
     QString version;
     const QByteArray release = "https://github.com/ComradeSovia/sovushka-cursor/releases/tag/v";
+    assert(DesktopServices::release(release + "0.11.1", version) == 0 && version == "0.11.1");
     assert(DesktopServices::release(release + "0.11.0", version) == 0 && version == "0.11.0");
     assert(DesktopServices::release(release + "0.10.0", version) == 0 && version == "0.10.0");
     assert(DesktopServices::release(release + "0.12.0", version) == 1 && version == "0.12.0");
@@ -56,6 +57,7 @@ int main(int argc, char **argv) {
     assert(!Updates::target(false, true, "unknown"));
     assert(!Updates::target(false, false, "arch"));
     assert(!Updates::target(true, true, "debian"));
+    assert(!sovia_update_start("0.11.1", SoviaDeb));
     assert(!sovia_update_start("0.11.0", SoviaDeb));
     assert(!sovia_update_start("2.0.0", 0));
     puts("PASS: verified updater targets and version guards.");

@@ -1,6 +1,6 @@
 # Build from source
 
-Use the [source archive](https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.0/Sovushka-source.zip) or a checkout of the matching tag. Start in the repository root with stable Rust, Python 3, GNU Make, CMake and a native C/C++ toolchain. The model and runtime assets are included.
+Use the [source archive](https://github.com/ComradeSovia/sovushka-cursor/releases/download/v0.11.1/Sovushka-source.zip) or a checkout of the matching tag. Start in the repository root with stable Rust, Python 3, GNU Make, CMake and a native C/C++ toolchain. The model and runtime assets are included.
 
 | Target | Build |
 | --- | --- |

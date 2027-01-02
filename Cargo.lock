@@ -320,18 +320,18 @@ dependencies = [
 
 [[package]]
 name = "sovushka"
-version = "0.11.0"
+version = "0.11.1"
 
 [[package]]
 name = "sovushka-browser"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "sovushka",
 ]
 
 [[package]]
 name = "sovushka-linux"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "sovushka-update",
  "sovushka-windows",
@@ -339,7 +339,7 @@ dependencies = [
 
 [[package]]
 name = "sovushka-macos"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "sovushka",
  "sovushka-update",
@@ -347,7 +347,7 @@ dependencies = [
 
 [[package]]
 name = "sovushka-update"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "aws-lc-rs",
  "ureq",
@@ -355,7 +355,7 @@ dependencies = [
 
 [[package]]
 name = "sovushka-windows"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "png",
  "sovushka",

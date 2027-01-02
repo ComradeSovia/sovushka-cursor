@@ -35,8 +35,8 @@ cat > "$app/Info.plist" <<'PLIST'
 <key>CFBundleLocalizations</key><array><string>en</string></array>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>Sovushka.icns</string>
-<key>CFBundleVersion</key><string>29</string>
-<key>CFBundleShortVersionString</key><string>0.11.0</string>
+<key>CFBundleVersion</key><string>30</string>
+<key>CFBundleShortVersionString</key><string>0.11.1</string>
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
@@ -54,7 +54,7 @@ pkgbuild --analyze --root "$stage/payload" "$stage/components.plist"
 plutil -replace 0.BundleIsRelocatable -bool NO "$stage/components.plist"
 plutil -replace 0.BundleOverwriteAction -string upgrade "$stage/components.plist"
 pkgbuild --root "$stage/payload" --component-plist "$stage/components.plist" \
-    --identifier local.sovia.sovushka.installer --version 0.11.0.29 \
+    --identifier local.sovia.sovushka.installer --version 0.11.1.30 \
     --install-location /Applications --ownership recommended "$stage/raw.pkg"
 python3 -B tools/macos/distribution.py "$stage"
 pkgutil --expand-full "$stage/Sovushka-macOS.pkg" "$stage/checked"

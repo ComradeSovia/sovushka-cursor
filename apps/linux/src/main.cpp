@@ -149,8 +149,8 @@ int main(int argc, char **argv) {
     app.setQuitOnLastWindowClosed(false);
     Settings window(wayland);
     Launcher launcher(window);
-    if (bus.isConnected() && bus.registerVirtualObject("/Cursor", &launcher))
-        bus.registerService(service);
+    if (bus.isConnected() && bus.registerVirtualObject("/Cursor", &launcher) && bus.registerService(service))
+        window.enableRelaunch();
     if (login)
         window.startAtLogin();
     else

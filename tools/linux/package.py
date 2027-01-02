@@ -44,6 +44,10 @@ def notice(path):
 def payload(exe, xdg):
     binary = exe.read_bytes()
     inspect(binary)
+    protocols = [xdg.parents[1] / "viewporter/viewporter.xml"]
+    protocols.extend(APP / "protocols" / (name + "-v1.xml") for name in (
+        "ext-image-capture-source", "ext-image-copy-capture", "ext-foreign-toplevel-list",
+    ))
     items = {
         "Sovushka": binary,
         "Install.sh": (APP / "Install.sh").read_bytes(),
@@ -54,6 +58,9 @@ def payload(exe, xdg):
         "SHA256.txt": f"{sha256(binary).hexdigest()}  Sovushka\n".encode(),
         "licenses/wlr-layer-shell.txt": notice(APP / "protocols/wlr-layer-shell-unstable-v1.xml"),
         "licenses/xdg-shell.txt": notice(xdg),
+        "licenses/wayland.txt": b"\n".join(
+            path.stem.encode() + b"\n" + notice(path) for path in protocols
+        ),
     }
     for name in ("rust.txt", "rust-library.html"):
         items["licenses/" + name] = (ROOT / "apps/windows/licenses" / name).read_bytes()

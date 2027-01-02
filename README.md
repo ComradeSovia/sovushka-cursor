@@ -47,5 +47,6 @@
 </p>
 
 <p align="center">
+  <sub>Thank you, <a href="https://github.com/naori-sehi">@naori-sehi</a>, for bringing <a href="https://github.com/ComradeSovia/sovushka-cursor/pull/1">desktop follow to Hyprland</a>!</sub><br>
   <sub><a href="LICENSE">Code · MIT</a> &nbsp; <a href="art/LICENSE.md">Model · CC BY 4.0</a> &nbsp; <a href="https://github.com/ComradeSovia/sovushka-cursor/raw/refs/heads/main/art/Sovushka.glb">GLB · 39 clips</a> &nbsp; <a href="docs/build.md">Build</a></sub>
 </p>

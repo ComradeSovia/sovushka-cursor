@@ -20,6 +20,7 @@ Open Settings from the tray or launch Sovushka again. **Pause follow** removes t
 **Options → Check for updates…** checks the public release version. Daily reminders are optional. If you installed with `Install.sh`, choose **Update now** to download, verify and test the new version before replacing the local program and restarting. Choose **Later** to skip. If you run directly from an extracted folder, use **Open release page** to download a fresh copy.
 
 - **KDE Plasma Wayland** uses a click-through layer. Starting follow temporarily loads a KWin script for pointer coordinates. Pausing or quitting removes it. Desktop follow responds to movement. Mouse buttons and scrolling also work inside the preview.
+- **Hyprland** follows movement across workspaces. If prompted, allow `cursorpos` for Sovushka and move the mouse. The prompt requires `hyprland-guiutils`. Clicks and scrolling animate in Preview. Reopen Sovushka to pause or quit.
 - **Composited X11** supports movement, clicks, drags, wheel actions and **Click to move**. XInput 2.1, the Shape extension and an ARGB visual are required.
 - **GNOME Wayland** uses the optional **Sovushka Follow** extension included in the DEB, RPM and Arch system packages. If you use GNOME, choose one of those packages for desktop follow. This per-user installer leaves GNOME extensions alone.
 - **Other Wayland sessions**, including Gamescope, can use the preview. They may prevent a global overlay. Use Desktop Mode for system-wide pointer follow.
@@ -57,4 +58,4 @@ make steamos
 make test-linux
 ```
 
-The archive goes into `dist/` or the folder selected by `SOVUSHKA_DIST`. The layer-shell protocol definition comes from [wlr-protocols](https://gitlab.freedesktop.org/wlroots/wlr-protocols). Protocol notices, code licenses and model attribution are included.
+The archive goes into `dist/` or the folder selected by `SOVUSHKA_DIST`. The protocol definitions come from [wlr-protocols](https://gitlab.freedesktop.org/wlroots/wlr-protocols) and [wayland-protocols](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/tree/1.39/staging). Protocol notices, code licenses and model attribution are included.

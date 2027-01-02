@@ -16,6 +16,9 @@ int main(int argc, char **argv) {
     QApplication app(argc, argv);
     app.setQuitOnLastWindowClosed(false);
     qunsetenv("XDG_SESSION_DESKTOP");
+    qunsetenv("HYPRLAND_INSTANCE_SIGNATURE");
+    qunsetenv("WAYLAND_SOCKET");
+    qputenv("WAYLAND_DISPLAY", (directory.path() + "/test-only").toUtf8());
     const auto login = DesktopServices::loginPath();
     assert(login.startsWith(directory.path() + "/"));
     assert(!DesktopServices::atLogin());
@@ -57,10 +60,11 @@ int main(int argc, char **argv) {
     assert(!sovia_update_start("2.0.0", 0));
     puts("PASS: verified updater targets and version guards.");
     puts("PASS: login entry round trip, safe paths, update version validation.");
-    for (const auto *name : {"X11", "KDE", "ubuntu:GNOME"}) {
+    for (const auto *name : {"X11", "KDE", "ubuntu:GNOME", "Hyprland", "other:hYpRLanD"}) {
         qputenv("XDG_CURRENT_DESKTOP", name);
         const bool wayland = QByteArray(name) != "X11";
         assert(gnomeSession() == (QByteArray(name) == "ubuntu:GNOME"));
+        assert(hyprlandSession() == QByteArray(name).toLower().contains("hyprland"));
         Settings panel(wayland);
         panel.show();
         auto *options = panel.findChild<QPushButton *>("options");
@@ -75,6 +79,18 @@ int main(int argc, char **argv) {
         auto *small = panel.findChild<QPushButton *>("compactPreview");
         auto *follow = panel.findChild<QPushButton *>("primary");
         assert(play && small && follow);
+        if (hyprlandSession()) {
+            auto notes = panel.findChildren<QLabel *>("note");
+            auto mentions = [&](const QString &word) {
+                return std::any_of(notes.begin(), notes.end(), [&](QLabel *label) {
+                    return label->text().contains(word);
+                });
+            };
+            assert(mentions("Hyprland") && !mentions("KWin"));
+            follow->click();
+            assert(panel.isVisible() && follow->text() == "Start desktop follow");
+            assert(mentions("Cannot connect") && !mentions("KWin"));
+        }
         for (int i = 0; i < 2; ++i) {
             panel.resize(i ? QSize(608, 342) : QSize(858, 596));
             QApplication::processEvents();
@@ -101,5 +117,12 @@ int main(int argc, char **argv) {
     qputenv("XDG_CURRENT_DESKTOP", "");
     qputenv("XDG_SESSION_DESKTOP", "gnome-classic");
     assert(gnomeSession());
-    puts("PASS: Settings returns from mouse preview twice on X11, KDE and GNOME.");
+    qputenv("XDG_SESSION_DESKTOP", "hyprland-uwsm");
+    assert(hyprlandSession());
+    qunsetenv("XDG_SESSION_DESKTOP");
+    qputenv("HYPRLAND_INSTANCE_SIGNATURE", "test-session");
+    assert(hyprlandSession());
+    qputenv("XDG_CURRENT_DESKTOP", "KDE");
+    assert(!hyprlandSession());
+    puts("PASS: Settings returns from mouse preview twice on X11, KDE, GNOME and Hyprland.");
 }

@@ -22,9 +22,10 @@ public:
     virtual void present(const Frame &) = 0;
 };
 std::unique_ptr<Desktop> x11Desktop();
-std::unique_ptr<Desktop> waylandDesktop();
+std::unique_ptr<Desktop> waylandDesktop(bool hyprland);
 std::unique_ptr<Desktop> gnomeDesktop();
 bool gnomeSession();
+bool hyprlandSession();
 
 // The controller supplies absolute deadlines. A sleeping owl has no timer.
 class Animation {

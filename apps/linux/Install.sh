@@ -9,7 +9,8 @@ launcher="$data/applications/work.sovia.Sovushka.desktop"
 login="$config/autostart/work.sovia.Sovushka.desktop"
 icon="$data/icons/hicolor/128x128/apps/work.sovia.Sovushka.png"
 files=(Sovushka Install.sh README.md SHA256.txt LICENSE MODEL-LICENSE.md Sovushka.png
-       licenses/rust.txt licenses/updates.txt licenses/rust-library.html licenses/wlr-layer-shell.txt licenses/xdg-shell.txt)
+       licenses/rust.txt licenses/updates.txt licenses/rust-library.html licenses/wlr-layer-shell.txt
+       licenses/xdg-shell.txt licenses/wayland.txt)
 
 fail() { printf '%s\n' "$1" >&2; exit 1; }
 [[ "$data" == /* && "$config" == /* && "$data" != *$'\n'* && "$data" != *$'\r'* ]] ||

@@ -6,7 +6,7 @@
 #include <QScrollArea>
 #include <QSlider>
 #include <QVBoxLayout>
-#include <cstdlib>
+
 namespace {
 const char theme[] = R"(
 QWidget#settings, QWidget#form, QScrollArea { background: palette(window); color: palette(window-text); }
@@ -94,7 +94,7 @@ QPushButton *button(QString title, QString name = {}) {
 } // namespace
 
 Settings::Settings(bool isWayland)
-    : wayland(isWayland), gnome(wayland && gnomeSession()),
+    : wayland(isWayland), hyprland(wayland && hyprlandSession()), gnome(wayland && !hyprland && gnomeSession()),
       config(QSettings::IniFormat, QSettings::UserScope, "Sovia", "Sovushka"),
       animation([this](const Frame &f) {
           if (desktop)
@@ -268,8 +268,14 @@ void Settings::startAtLogin() {
         });
     });
 }
+bool Settings::canHide() const {
+    // Hyprland does not minimize tiled windows. Only hide without a tray
+    // when another launch can reopen this instance over the session bus.
+    return (hyprland && relaunch) || (tray.isVisible() && QSystemTrayIcon::isSystemTrayAvailable());
+}
+
 void Settings::closeEvent(QCloseEvent *event) {
-    if (desktop && tray.isVisible() && QSystemTrayIcon::isSystemTrayAvailable()) {
+    if (desktop && canHide()) {
         event->ignore();
         hide();
         return;
@@ -373,18 +379,16 @@ void Settings::explain(const QString &message) {
     else if (!wayland)
         notice->setText("X11 · Follow responds to mouse movement, clicks and scrolling. "
                         "All input passes through to your other apps.");
+    else if (hyprland)
+        notice->setText("Hyprland · Start follow to share pointer position only. "
+                        "Clicks and scrolling work in the preview.");
     else if (gnome)
         notice->setText("GNOME Wayland · Enable Sovushka Follow in Extensions first. "
                         "It reads pointer position only while following.");
-    else if (std::getenv("HYPRLAND_INSTANCE_SIGNATURE"))
-        notice->setText("Hyprland · Follow reads pointer position through Hyprland's control socket "
-                        "while following. Nothing is installed in your session. "
-                        "You can test effects in the preview.");
     else
         notice->setText("Wayland · On KDE, Follow reads pointer position through a temporary KWin script. "
                         "Pause removes it. You can test effects in the preview.");
 }
-
 void Settings::stop(QString reason) {
     ++session;
     animation.stop();
@@ -418,11 +422,19 @@ void Settings::follow() {
         return;
     }
     const auto current = ++session;
-    desktop = gnome ? gnomeDesktop() : wayland ? waylandDesktop() : x11Desktop();
+    desktop = gnome ? gnomeDesktop() : wayland ? waylandDesktop(hyprland) : x11Desktop();
     auto error = desktop->start(
-        [this](int kind, QPoint p, Area area) {
-            if (!animation.running())
+        [this, current](int kind, QPoint p, Area area) {
+            if (session != current)
+                return;
+            if (!animation.running()) {
                 animation.start(style, area, p);
+                if (hyprland)
+                    QTimer::singleShot(0, this, [this, current] {
+                        if (session == current && desktop)
+                            following();
+                    });
+            }
             animation.event(kind, p, area);
         },
         [this, current](QString message) {
@@ -438,17 +450,27 @@ void Settings::follow() {
         showSettings();
         return;
     }
-    preview->setFollowing(true);
-    help->hide();
     toggle->setText("Pause follow");
     action->setText(toggle->text());
-    if (gnome)
+    if (hyprland) {
+        // Keep Settings available while the compositor asks for permission.
+        explain("Move your mouse. If Hyprland asks, allow cursorpos for Sovushka.");
+        return;
+    }
+    following();
+}
+
+void Settings::following() {
+    preview->setFollowing(true);
+    help->hide();
+    if (hyprland)
+        explain("Following your pointer on Hyprland. Pause to stop sharing its position.");
+    else if (gnome)
         explain("Following your pointer with GNOME Shell. Pause to stop sharing its position.");
     else
         explain(wayland ? "Following your pointer with KWin. Pause to remove the temporary script."
                         : "Following your pointer. The owl lets clicks pass through.");
-    // Keep an accessible taskbar entry when there is no system tray.
-    if (tray.isVisible() && QSystemTrayIcon::isSystemTrayAvailable())
+    if (canHide())
         hide();
     else
         showMinimized();

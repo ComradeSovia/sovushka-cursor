@@ -1,24 +1,39 @@
 #pragma once
 
-#include "desktop.h"
 #include "pointer.h"
-#include <QPoint>
-#include <QString>
-#include <QTimer>
-#include <functional>
+#include <vector>
 
-// Polls Hyprland's control socket for the global cursor position.
+struct wl_registry;
+struct wl_seat;
+struct wl_pointer;
+struct wl_output;
+struct ext_output_image_capture_source_manager_v1;
+struct ext_image_copy_capture_manager_v1;
+
+// Check once at startup, before making a request that could open a prompt.
+void checkHyprlandPrompt(QObject *owner, std::function<void(bool)> ready);
+
+// Bound on the Qt thread to the overlay's private Wayland connection. Only
+// cursor metadata is requested. There are no frame, clipboard or key requests.
 class HyprlandPointer final : public PointerSource {
-    QTimer timer;
-    QString socketPath;
+    struct Cursor;
+    std::vector<std::unique_ptr<Cursor>> cursors;
+    wl_seat *seat = nullptr;
+    wl_pointer *pointer = nullptr;
+    ext_output_image_capture_source_manager_v1 *sources = nullptr;
+    ext_image_copy_capture_manager_v1 *manager = nullptr;
+    uint32_t seatId = 0;
+    bool hasPointer = false;
+    QTimer firstPosition;
     std::function<void(QPoint)> moved;
     Failure fail;
-    QPoint last;
-    int failures = 0;
-
-    bool query(QPoint &out);
 
 public:
+    explicit HyprlandPointer(int timeoutMs = 15000);
     ~HyprlandPointer() override;
-    QString start(std::function<void(QPoint)> onMove, Failure failure) override;
+    void global(wl_registry *, uint32_t id, const char *type, uint32_t version);
+    void removed(uint32_t id);
+    QString start(std::function<void(QPoint)> onMove, Failure onError) override;
+    bool watch(wl_output *, std::function<QRect()> geometry);
+    void dispatch();
 };

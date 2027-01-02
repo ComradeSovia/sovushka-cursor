@@ -15,6 +15,7 @@
 
 class Settings final : public QWidget {
     bool wayland;
+    bool hyprland;
     bool gnome;
     QSettings config;
     Style style;
@@ -33,10 +34,13 @@ class Settings final : public QWidget {
     std::unique_ptr<Desktop> desktop;
     unsigned session = 0;
     bool restoring = false;
+    bool relaunch = false;
+    bool canHide() const;
     QSpinBox *dimension(QFormLayout *, const QString &, int, int);
     void restore(bool defaults);
     void change();
     void follow();
+    void following();
     void stop(QString reason = {});
     void previewPointer();
     void explain(const QString &message);
@@ -46,6 +50,7 @@ class Settings final : public QWidget {
 
 public:
     static Style preferences();
+    void enableRelaunch() { relaunch = true; }
     void showSettings();
     void startAtLogin();
     explicit Settings(bool isWayland);

@@ -6,7 +6,7 @@ Pick your system on the [download page](https://github.com/ComradeSovia/sovushka
 | --- | --- |
 | Mac | Run the PKG on macOS 12 or later. Open **Applications → Sovushka** once. Click the owl in the menu bar for Settings. The same package works on Intel and Apple silicon. |
 | Windows 10 or 11 x64 | Run Setup and start Sovushka. Look for the owl in the system tray or under **Show hidden icons**. [Windows help](../apps/windows/WINDOWS.md) |
-| Linux x86-64 | Install the [package for your distribution](../apps/linux/LINUX.md). Open **Sovushka Cursor → Start desktop follow**. GNOME Wayland also needs the included extension. |
+| Linux x86-64 | Install the [package for your distribution](../apps/linux/LINUX.md). Open **Sovushka Cursor → Start desktop follow**. See [Wayland setup](../apps/linux/LINUX.md#first-launch) for GNOME and Hyprland. |
 | SteamOS | In Desktop Mode, extract the archive. Open that folder in Konsole and run `bash Install.sh`. [SteamOS help](../apps/linux/STEAMOS.md) |
 | Chrome or Edge | Extract the ZIP to a folder you can keep. Open **Extensions → Manage extensions**, turn on **Developer mode**, then **Load unpacked**. Select the folder containing `manifest.json`. Refresh an ordinary web page. |
 

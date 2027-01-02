@@ -69,6 +69,14 @@ def members():
 
 def package():
     files = members()
+    # An allowlist can be internally consistent yet omit an entire workspace
+    # member. Stop before replacing a usable source archive.
+    required = {"Cargo.toml", "Cargo.lock", "packages/core/Cargo.toml", "packages/update/Cargo.toml",
+                "apps/browser/Cargo.toml", "apps/linux/Cargo.toml", "apps/macos/Cargo.toml",
+                "apps/windows/Cargo.toml"}
+    missing = required.difference(files)
+    if missing:
+        raise ValueError(f"Missing workspace files in .gitignore: {', '.join(sorted(missing))}")
     OUTPUT.parent.mkdir(exist_ok=True, parents=True)
     with NamedTemporaryFile(dir=OUTPUT.parent, suffix=".part", delete=False) as tmp:
         path = Path(tmp.name)

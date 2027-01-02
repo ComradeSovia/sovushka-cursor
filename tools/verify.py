@@ -422,7 +422,10 @@ def package():
                 expected = members()
                 assert names == [PREFIX + file for file in expected]
                 assert {"README.md", "LICENSE", "media/sovushka.gif", "Cargo.lock",
-                        "Makefile", "packages/core/src/lib.rs", "apps/browser/src/lib.rs",
+                        "Cargo.toml", "Makefile", "packages/core/src/lib.rs", "apps/browser/src/lib.rs",
+                        "apps/linux/src/main.cpp", "apps/linux/src/lib.rs", "apps/linux/src/pointer.h",
+                        "apps/linux/src/hyprland.cpp", "apps/linux/src/hyprland.h",
+                        "apps/linux/tests/hyprland.cpp", "tools/linux/package.sh",
                         "apps/macos/src/main.rs", "apps/windows/src/main.rs",
                         "tools/source.py", "art/runtime/model.json"} <= set(expected)
                 assert [n for n in expected if Path(n).name == "README.md"] == ["README.md"]

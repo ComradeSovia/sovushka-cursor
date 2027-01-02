@@ -2,6 +2,7 @@
 *
 !/.gitignore
 !/.gitattributes
+!/Cargo.toml
 !/Cargo.lock
 !/LICENSE
 !/Makefile
@@ -107,6 +108,47 @@
 !/apps/windows/tests/desktop.rs
 
 # Linux and SteamOS
+!/apps/linux/
+!/apps/linux/Cargo.toml
+!/apps/linux/LINUX.md
+!/apps/linux/STEAMOS.md
+!/apps/linux/Install.sh
+!/apps/linux/gnome/
+!/apps/linux/gnome/extension.js
+!/apps/linux/gnome/metadata.json
+!/apps/linux/packaging/
+!/apps/linux/packaging/PKGBUILD
+!/apps/linux/packaging/sovushka-cursor.spec
+!/apps/linux/packaging/work.sovia.Sovushka.desktop
+!/apps/linux/packaging/work.sovia.Sovushka.metainfo.xml
+!/apps/linux/protocols/
+!/apps/linux/protocols/ext-foreign-toplevel-list-v1.xml
+!/apps/linux/protocols/ext-image-capture-source-v1.xml
+!/apps/linux/protocols/ext-image-copy-capture-v1.xml
+!/apps/linux/protocols/wlr-layer-shell-unstable-v1.xml
+!/apps/linux/src/
+!/apps/linux/src/desktop.h
+!/apps/linux/src/engine.h
+!/apps/linux/src/field.cpp
+!/apps/linux/src/field.h
+!/apps/linux/src/gnome.cpp
+!/apps/linux/src/hyprland.cpp
+!/apps/linux/src/hyprland.h
+!/apps/linux/src/kwin.cpp
+!/apps/linux/src/kwin.h
+!/apps/linux/src/lib.rs
+!/apps/linux/src/main.cpp
+!/apps/linux/src/pointer.h
+!/apps/linux/src/services.cpp
+!/apps/linux/src/services.h
+!/apps/linux/src/settings.cpp
+!/apps/linux/src/settings.h
+!/apps/linux/src/wayland.cpp
+!/apps/linux/src/x11.cpp
+!/apps/linux/tests/
+!/apps/linux/tests/hyprland.cpp
+!/apps/linux/tests/mouse.cpp
+!/apps/linux/tests/settings.cpp
 
 # Browser
 !/apps/browser/
@@ -342,3 +384,5 @@
 !/tools/release/manifest.py
 !/tools/release/sign.swift
 !/apps/windows/src/platform/ui/update.rs
+!/apps/linux/src/update.cpp
+!/apps/linux/src/update.h

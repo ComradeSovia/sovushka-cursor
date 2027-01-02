@@ -19,11 +19,14 @@ Open **Sovushka Cursor** from the app menu. Move inside the preview, enable **Sh
 **Options → Check for updates…** checks the latest version. **Notify me about updates** enables a daily check while running. Both use a header-only request. Choose **Later** to skip or **Update now** to download and verify the matching package. Finish the installation in your software manager, then restart Sovushka. If an archive viewer opens, choose **Show in folder** and use the command above. Unrecognized installations offer the release page for a manual download.
 
 - **KDE Plasma Wayland** uses a temporary KWin script to read pointer position. Pausing or quitting removes the script.
+- **Hyprland** needs cursor position support (tested on 0.57.2). Choose **Start desktop follow** and move the mouse. If prompted, allow [`cursorpos`](https://wiki.hypr.land/0.57.0/configuring/core/advanced-configuration/permissions/#cursorpos) for Sovushka. The app uses position events only. It never requests screen or cursor images. If the permission dialog is missing, install `hyprland-guiutils` and restart Hyprland.
 - **GNOME Wayland** uses the included **Sovushka Follow** extension. After installing the system package, sign out and back in so GNOME discovers it. Enable it in **Extensions**, or run `gnome-extensions enable sovushka@sovia.work` as your normal user. Then choose **Start desktop follow** in the active Settings window. The extension targets GNOME Shell 45–51. It has been exercised on 46, 50 and 51. It stays idle until you start Follow. To turn it off, run `gnome-extensions disable sovushka@sovia.work`. The portable archive alone does not install an extension.
 - **Composited X11** supports global motion, clicks, dragging, scrolling and **Click to move**. XInput 2.1, the Shape extension and an ARGB visual are required. The owl lets clicks pass through.
 - **Other Wayland desktops** and older GNOME versions can preview pointer effects inside the app. Global follow needs a supported compositor. On Wayland, desktop follow responds to movement. Mouse actions also work inside the preview.
 
 **Full-screen preview** lets you try movement, clicks, dragging and scrolling with your configured pointer size. Press **Escape** or select **Close preview** to return. See [SteamOS and controls](STEAMOS.md) for Desktop Mode setup.
+
+Seeing a message about KWin on Hyprland? The original 0.11.0 download supports preview only on Hyprland. Quit that copy before running a build with Hyprland support.
 
 ## Check or remove
 
